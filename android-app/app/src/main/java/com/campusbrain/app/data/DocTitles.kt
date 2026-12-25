@@ -31,6 +31,13 @@ class DocTitles(private val db: BrainDb) {
      */
     private val titles: Map<String, String> by lazy {
         runCatching {
+            // A corpus that lists its documents already says what they are
+            // called. The college's bundle has no such list.
+            if (db.hasDocumentsTable) {
+                return@runCatching db.conn.query("SELECT doc_id, title FROM documents") {
+                    it.getText(0) to it.getText(1)
+                }.toMap()
+            }
             db.conn.query(
                 "SELECT c.doc_id, " +
                     "(SELECT s.section FROM chunks s WHERE s.doc_id = c.doc_id " +
