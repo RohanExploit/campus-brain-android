@@ -161,6 +161,22 @@ jobs:
           fi
           true
 
+      # The scores, in the log where anyone can read them without unpacking an
+      # artifact. Digests and scoreboards only: the transcripts hold student
+      # rows and stay in the artifact.
+      - name: Print the answer scores
+        if: always()
+        shell: bash
+        run: |
+          cd app/build/reports/jvm-battery 2>/dev/null || exit 0
+          grep -hE '^(SCOREBOARD|  MISS)' ./*.txt || true
+          if [ -f college-answers.tsv ]; then
+            echo '::group::College answer digests'; cat college-answers.tsv; echo '::endgroup::'
+          fi
+          if [ -f company-answers.txt ]; then
+            echo '::group::Company answers'; cat company-answers.txt; echo '::endgroup::'
+          fi
+
       # Always upload: a failing run is exactly when the per-test XML is worth
       # reading, and the summary line alone does not say which case broke.
       - name: Upload test results
