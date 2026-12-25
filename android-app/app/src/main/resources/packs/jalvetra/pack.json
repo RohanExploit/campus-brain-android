@@ -1,0 +1,305 @@
+{
+  "format": 1,
+  "id": "jalvetra",
+  "name": "Jalvetra Pumps",
+  "languages": [
+    "en"
+  ],
+  "corpus": {
+    "asset": "packs/jalvetra.db",
+    "user_corpus": "user_corpus_jalvetra.db"
+  },
+  "scope": {
+    "own": [
+      "jalvetra"
+    ],
+    "other_names": [],
+    "other_kinds": [
+      "Industries",
+      "Corporation",
+      "Limited",
+      "Ltd",
+      "Enterprises",
+      "Traders",
+      "Engineering",
+      "Company"
+    ],
+    "refusal": "This app only holds the records of Jalvetra Pumps, so it cannot answer questions about {name}."
+  },
+  "topics": {
+    "terms": [
+      "employee",
+      "staff",
+      "company",
+      "manager",
+      "office",
+      "factory",
+      "warehouse",
+      "pump",
+      "product",
+      "dealer",
+      "customer",
+      "supplier",
+      "leave",
+      "salary",
+      "policy",
+      "department",
+      "stock",
+      "order",
+      "work",
+      "team",
+      "approval",
+      "service",
+      "jalvetra"
+    ],
+    "off_topic": [
+      "recipe",
+      "cook",
+      "biryani",
+      "cricket score",
+      "cricket match",
+      "football score",
+      "football match",
+      "election",
+      "politician",
+      "politics",
+      "movie",
+      "celebrity",
+      "actor",
+      "actress",
+      "symptom",
+      "medicine dosage",
+      "diagnos",
+      "relationship advice",
+      "dating",
+      "weather",
+      "who won the",
+      "sports score",
+      "video game",
+      "song lyrics"
+    ],
+    "off_topic_reply": "This app answers questions about Jalvetra Pumps, and this looks like it falls outside that."
+  },
+  "messages": {
+    "blank": "Ask me something about the company.",
+    "cloud_grounded": "[From the company's documents, with general guidance where they were silent]",
+    "cloud_general": "[General guidance, not from the company's records]"
+  },
+  "answering": {
+    "cloud": false,
+    "meaning_routes": false
+  },
+  "records": {
+    "kind": "table",
+    "table": "stock",
+    "title": "stock list",
+    "item": {
+      "column": "product",
+      "one": "product",
+      "many": "products",
+      "words": [
+        "product",
+        "products",
+        "model",
+        "models",
+        "item",
+        "items",
+        "pump",
+        "pumps"
+      ]
+    },
+    "columns": [
+      {
+        "name": "product",
+        "type": "name"
+      },
+      {
+        "name": "sku",
+        "type": "code"
+      },
+      {
+        "name": "category",
+        "type": "group",
+        "one": "category",
+        "many": "categories",
+        "words": [
+          "category",
+          "categories",
+          "product type",
+          "product types"
+        ]
+      },
+      {
+        "name": "warehouse",
+        "type": "group",
+        "one": "warehouse",
+        "many": "warehouses",
+        "words": [
+          "warehouse",
+          "warehouses",
+          "depot",
+          "depots",
+          "godown",
+          "godowns"
+        ],
+        "place": true
+      },
+      {
+        "name": "quantity",
+        "type": "number",
+        "label": "stock",
+        "unit": "units",
+        "adds_up": true,
+        "default": true,
+        "words": [
+          "in stock",
+          "stock",
+          "quantity",
+          "units",
+          "pieces",
+          "available",
+          "left",
+          "do we have",
+          "have we got",
+          "on hand"
+        ]
+      },
+      {
+        "name": "reorder_level",
+        "type": "number",
+        "label": "reorder level",
+        "unit": "units",
+        "adds_up": false,
+        "words": [
+          "reorder level",
+          "reorder levels",
+          "reorder point"
+        ]
+      },
+      {
+        "name": "unit_price",
+        "type": "number",
+        "label": "price",
+        "prefix": "Rs.",
+        "adds_up": false,
+        "words": [
+          "price",
+          "prices",
+          "priced",
+          "cost",
+          "costs",
+          "cheap",
+          "cheaper",
+          "expensive",
+          "costly"
+        ]
+      },
+      {
+        "name": "stock_value",
+        "type": "number",
+        "label": "stock value",
+        "prefix": "Rs.",
+        "adds_up": true,
+        "sql": "quantity * unit_price",
+        "words": [
+          "stock value",
+          "value of the stock",
+          "value of stock",
+          "value of our stock",
+          "worth",
+          "value"
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "words": [
+          "out of stock",
+          "zero stock",
+          "no stock",
+          "sold out"
+        ],
+        "sql": "quantity = 0",
+        "label": "out of stock"
+      },
+      {
+        "words": [
+          "below the reorder level",
+          "below their reorder level",
+          "below its reorder level",
+          "below reorder level",
+          "under the reorder level",
+          "under reorder level",
+          "need reordering",
+          "needs reordering",
+          "need to be reordered",
+          "needs to be reordered",
+          "to reorder",
+          "running low",
+          "low on stock",
+          "low stock",
+          "low in stock"
+        ],
+        "sql": "quantity < reorder_level",
+        "label": "below the reorder level"
+      }
+    ],
+    "not_held": [
+      {
+        "words": [
+          "sold",
+          "sales",
+          "revenue"
+        ],
+        "label": "sales"
+      },
+      {
+        "words": [
+          "last month",
+          "last year",
+          "last week",
+          "yesterday"
+        ],
+        "label": "past dates, only the current stock"
+      },
+      {
+        "words": [
+          "supplier",
+          "suppliers"
+        ],
+        "label": "suppliers"
+      }
+    ]
+  },
+  "ui": {
+    "records_tab": false,
+    "ask_title": "Ask Jalvetra anything",
+    "ask_hint": "Leave, expenses, warranty, dealers, safety, stock. Every answer shows the document it came from.",
+    "suggestions": [
+      {
+        "label": "Earned leave",
+        "question": "How many days of earned leave do I get?"
+      },
+      {
+        "label": "Hotel limit",
+        "question": "What is the hotel limit in metro cities?"
+      },
+      {
+        "label": "Warranty",
+        "question": "How long is the warranty on Khet pumps?"
+      },
+      {
+        "label": "Stock in Nashik",
+        "question": "How many Dhara 100 pumps are in stock in Nashik?"
+      },
+      {
+        "label": "Running low",
+        "question": "Which products are below the reorder level?"
+      }
+    ],
+    "words": {
+      "college": "company"
+    },
+    "input_hint": "Ask about leave, warranty, stock…"
+  }
+}
