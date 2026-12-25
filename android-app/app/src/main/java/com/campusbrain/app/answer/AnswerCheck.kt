@@ -522,6 +522,7 @@ object AnswerCheck {
         var best: Finding? = null
         var bestScore = Int.MIN_VALUE
         chunks.forEachIndexed { ci, chunk ->
+            if (!coversQuestion(q, chunk, vocabulary)) return@forEachIndexed
             for (sentence in sentencesOf(chunk.content)) {
                 val lower = sentence.lowercase()
                 val hits = q.terms.count { mentions(lower, it) }
@@ -547,6 +548,15 @@ object AnswerCheck {
             }
         }
         return best
+    }
+
+    /** See [Topics.minCoverage]. Always true for a pack that leaves it off. */
+    private fun coversQuestion(q: Question, chunk: RetrievedChunk, vocabulary: CorpusVocabulary?): Boolean {
+        if (q.topics.minCoverage <= 0.0 || vocabulary == null) return true
+        val known = q.terms.filter { vocabulary.occursInCorpus(searchKey(it)) }
+        if (known.isEmpty()) return true
+        val text = (chunk.section.orEmpty() + "\n" + chunk.content).lowercase()
+        return known.count { mentions(text, it) } >= q.topics.minCoverage * known.size
     }
 
     /**

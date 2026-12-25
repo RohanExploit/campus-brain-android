@@ -44,6 +44,17 @@ class Topics(
     private val offTopic: List<String>,
     /** What to say to a question that is plainly about something else. */
     val offTopicReply: String,
+    /**
+     * How much of a question one passage has to cover before a sentence of it
+     * may be the answer: the share of the question's words that the passage or
+     * its heading contains, counting only words the corpus knows. 0 is off.
+     *
+     * Asked "what is the salary of Tejas Vaghmode", the company corpus has a
+     * sentence with both his names in it, about complaints. It says nothing
+     * about a salary, and neither does its passage, so 0.75 refuses it. The
+     * college leaves this off: its answers were measured without it.
+     */
+    val minCoverage: Double = 0.0,
 ) {
 
     /**
