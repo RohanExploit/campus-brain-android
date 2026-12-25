@@ -78,7 +78,8 @@
       "video game",
       "song lyrics"
     ],
-    "off_topic_reply": "This app answers questions about Jalvetra Pumps, and this looks like it falls outside that."
+    "off_topic_reply": "This app answers questions about Jalvetra Pumps, and this looks like it falls outside that.",
+    "min_coverage": 0.75
   },
   "messages": {
     "blank": "Ask me something about the company.",

@@ -128,6 +128,7 @@ class OrgPack(
                     terms = topics.getJSONArray("terms").strings(),
                     offTopic = topics.getJSONArray("off_topic").strings(),
                     offTopicReply = topics.getString("off_topic_reply"),
+                    minCoverage = topics.getDouble("min_coverage"),
                 ),
                 messages = Messages(
                     blank = messages.getString("blank"),

@@ -43,6 +43,7 @@ something and that is the thing to fix.
 | `scope.refusal` | That refusal. `{name}` is what was asked about. |
 | `topics.terms` | Everyday words here. They mark a question as in scope, and say nothing about which document answers it. |
 | `topics.off_topic`, `topics.off_topic_reply` | Plainly unrelated subjects, and the reply to them. |
+| `topics.min_coverage` | How much of a question one passage must cover to answer it, from 0 (off) to 1. 0.75 stops "what is the salary of Tejas" being answered with another sentence about Tejas. The college is 0, as it was measured. |
 | `messages` | The reply to a blank question, and the labels under a cloud answer. |
 | `answering.cloud` | May an unanswered question go to the optional cloud model? |
 | `answering.meaning_routes` | Use the averaged campus questions to pick a route. Only right for the college. |
