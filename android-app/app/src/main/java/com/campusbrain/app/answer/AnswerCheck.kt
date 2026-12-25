@@ -1,6 +1,7 @@
 package com.campusbrain.app.answer
 
 import com.campusbrain.app.data.RetrievedChunk
+import com.campusbrain.app.pack.OrgPack
 
 /**
  * The step that was missing: before the app says anything, ask whether the
@@ -106,6 +107,8 @@ object AnswerCheck {
          * term list exists.
          */
         val statedPercent: Double?,
+        /** Which words say nothing about the topic. From the pack. */
+        val topics: Topics = OrgPack.college.topics,
     )
 
     /** A sentence that survived the check, and where it came from. */
@@ -292,7 +295,7 @@ object AnswerCheck {
         RegexOption.IGNORE_CASE
     )
 
-    fun parse(query: String): Question {
+    fun parse(query: String, topics: Topics = OrgPack.college.topics): Question {
         val stated = STATED_PERCENT.find(query)?.groupValues?.get(1)?.toDoubleOrNull()
         val need = when {
             // Eligibility is only claimed when the student actually supplied a
@@ -312,7 +315,7 @@ object AnswerCheck {
                 PERMISSION_ACT.containsMatchIn(query) -> Need.PERMISSION
             else -> Need.OTHER
         }
-        return Question(query, need, contentTerms(query), stated)
+        return Question(query, need, contentTerms(query), stated, topics)
     }
 
     // --- finding a sentence that answers ----------------------------------
@@ -410,8 +413,8 @@ object AnswerCheck {
      * which passages could possibly answer it. [TopicGate.isDomainVocabulary]
      * owns the judgement of which is which.
      */
-    fun subjectTerms(terms: List<String>): List<String> =
-        terms.filter { !TopicGate.isDomainVocabulary(searchKey(it)) }
+    fun subjectTerms(terms: List<String>, topics: Topics = OrgPack.college.topics): List<String> =
+        terms.filter { !topics.isDomainVocabulary(searchKey(it)) }
 
     /**
      * Whether a word occurs anywhere in the corpus, as opposed to anywhere in
@@ -477,7 +480,7 @@ object AnswerCheck {
         vocabulary: CorpusVocabulary? = null,
     ): List<String> {
         if (vocabulary == null) return emptyList()
-        val subject = subjectTerms(q.terms)
+        val subject = subjectTerms(q.terms, q.topics)
         if (subject.size < 2) return emptyList()
         val anywhere = chunks.any { c ->
             val lower = c.content.lowercase()
@@ -617,7 +620,7 @@ object AnswerCheck {
         if (q.need != Need.PERMISSION) return 0
         var bonus = 0
         if (RULE_TEXT.containsMatchIn(lowerSentence)) bonus += 400
-        val distinctive = subjectTerms(q.terms)
+        val distinctive = subjectTerms(q.terms, q.topics)
         if (distinctive.isNotEmpty() && distinctive.all { mentions(lowerSentence, it) }) bonus += 200
         return bonus
     }

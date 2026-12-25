@@ -1,6 +1,7 @@
 package com.campusbrain.app.answer
 
 import com.campusbrain.app.data.RetrievedChunk
+import com.campusbrain.app.pack.OrgPack
 
 /**
  * Turns retrieved chunks into something that reads as an answer.
@@ -78,12 +79,13 @@ object AnswerComposer {
         chunks: List<RetrievedChunk>,
         prefix: String? = null,
         vocabulary: AnswerCheck.CorpusVocabulary? = null,
+        topics: Topics = OrgPack.college.topics,
     ): Composed {
         if (chunks.isEmpty()) {
             return Composed(ABSTENTION, emptyList(), abstained = true, reason = "nothing retrieved")
         }
 
-        val question = AnswerCheck.parse(query)
+        val question = AnswerCheck.parse(query, topics)
 
         // One slot, four compositions, tried in order. Each reads a rule out
         // of the retrieved text and states it as the answer to the question

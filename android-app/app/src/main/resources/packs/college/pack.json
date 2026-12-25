@@ -1,0 +1,242 @@
+{
+  "format": 1,
+  "id": "college",
+  "name": "College",
+  "languages": [
+    "en"
+  ],
+  "corpus": {
+    "asset": "brain.db",
+    "user_corpus": "user_corpus.db"
+  },
+  "scope": {
+    "own": [
+      "kriet",
+      "dbatu",
+      "babasaheb ambedkar technological university",
+      "konkan ratna"
+    ],
+    "other_names": [
+      "iit",
+      "nit",
+      "iiit",
+      "iim",
+      "aiims",
+      "bits",
+      "vit",
+      "nift",
+      "nlu",
+      "jnu",
+      "coep",
+      "vjti",
+      "spit",
+      "mit",
+      "harvard",
+      "stanford",
+      "oxford",
+      "cambridge",
+      "berkeley",
+      "caltech"
+    ],
+    "other_kinds": [
+      "University",
+      "College",
+      "Institute",
+      "Vidyapeeth",
+      "Polytechnic",
+      "Academy",
+      "School"
+    ],
+    "refusal": "This app only holds records for this college, so it cannot answer questions about students at {name}."
+  },
+  "topics": {
+    "terms": [
+      "student",
+      "marks",
+      "mark ",
+      "grade",
+      "sgpa",
+      "cgpa",
+      "exam",
+      "attend",
+      "fee",
+      "scholarship",
+      "hostel",
+      "librar",
+      "placement",
+      "intern",
+      "admission",
+      "syllabus",
+      "subject",
+      "faculty",
+      "professor",
+      "timetable",
+      "time table",
+      "holiday",
+      "certificate",
+      "bonafide",
+      "migration",
+      "transcript",
+      "backlog",
+      "reval",
+      "convocation",
+      "campus",
+      "college",
+      "university",
+      "course",
+      "semester",
+      "sem ",
+      "project",
+      "lab",
+      "department",
+      "branch",
+      "credit",
+      "result",
+      "roll no",
+      "roll number",
+      "principal",
+      "hod",
+      "class",
+      "lecture",
+      "assignment",
+      "viva",
+      "practical",
+      "id card",
+      "bus pass",
+      "ragging",
+      "ncc",
+      "nss",
+      "notice",
+      "circular",
+      "dean",
+      "deadline",
+      "portal",
+      "registration"
+    ],
+    "off_topic": [
+      "recipe",
+      "cook",
+      "biryani",
+      "cricket score",
+      "cricket match",
+      "football score",
+      "football match",
+      "election",
+      "politician",
+      "politics",
+      "movie",
+      "celebrity",
+      "actor",
+      "actress",
+      "vacation",
+      "flight ticket",
+      "hotel booking",
+      "symptom",
+      "medicine dosage",
+      "diagnos",
+      "relationship advice",
+      "dating",
+      "weather",
+      "who won the",
+      "sports score",
+      "video game",
+      "song lyrics"
+    ],
+    "off_topic_reply": "This app answers questions about college and campus life, and this looks like it falls outside that."
+  },
+  "messages": {
+    "blank": "Ask me something about the campus.",
+    "cloud_grounded": "[From your college's documents, with general guidance where they were silent]",
+    "cloud_general": "[General guidance, not from your college's records]"
+  },
+  "answering": {
+    "cloud": true,
+    "meaning_routes": true
+  },
+  "records": {
+    "kind": "student_results",
+    "scale": {
+      "grades": [
+        {
+          "grade": "EX",
+          "points": 10.0
+        },
+        {
+          "grade": "AA",
+          "points": 9.0
+        },
+        {
+          "grade": "AB",
+          "points": 8.5
+        },
+        {
+          "grade": "BB",
+          "points": 8.0
+        },
+        {
+          "grade": "BC",
+          "points": 7.5
+        },
+        {
+          "grade": "CC",
+          "points": 7.0
+        },
+        {
+          "grade": "CD",
+          "points": 6.5
+        },
+        {
+          "grade": "DD",
+          "points": 6.0
+        },
+        {
+          "grade": "DE",
+          "points": 5.5
+        },
+        {
+          "grade": "EE",
+          "points": 5.0
+        },
+        {
+          "grade": "FF",
+          "points": 0.0
+        }
+      ],
+      "fail": [
+        "FF"
+      ],
+      "audit": [
+        "AU"
+      ]
+    }
+  },
+  "ui": {
+    "records_tab": true,
+    "ask_title": null,
+    "ask_hint": null,
+    "suggestions": [
+      {
+        "label": "Minimum attendance",
+        "question": "What is the minimum attendance percentage?"
+      },
+      {
+        "label": "Scholarships",
+        "question": "What scholarships are available?"
+      },
+      {
+        "label": "Hostel allotment",
+        "question": "Who handles hostel allotment?"
+      },
+      {
+        "label": "Pass percentage",
+        "question": "What is the pass percentage?"
+      },
+      {
+        "label": "Most failures",
+        "question": "Which subject has the most failures?"
+      }
+    ],
+    "words": {},
+    "input_hint": null
+  }
+}
