@@ -58,6 +58,13 @@ involved unless an operator installed a `config.json` that turns one on.
    deterministic SQL answer            (blank → falls through to FACT)
 ```
 
+**Whose corpus it is comes from a pack.** `QueryRouter` takes an `OrgPack` and a
+`RecordsEngine`; the college's is `StudentRecords`, which holds the
+`SqlTemplates` and `TabularIntent` calls the router used to make itself. Names,
+topic words and the grade scale are in the college's `pack.json`, and
+`ScopeGate`, `TopicGate` and `Grades` read them from there. A company's one
+table is read by `TableRecords`. See `docs/packs.md`.
+
 Two SQLite files sit underneath, searched as one corpus:
 
 | File | Written by | Survives app update? | Opened |

@@ -44,6 +44,13 @@ off this machine.** The previous copy died with the drive.
 `brain.db` **is** committed (deliberately, see its note in `android-app/.gitignore`),
 so the corpus survived and a CI-built APK can still answer.
 
+## Organizations are packs
+
+The app answers for more than one organization. `docs/packs.md` is the format.
+Two tests guard the college: `CollegeAnswersPinnedTest` (685 answers must not
+change) and `OrgPackTest` (`brain.db` must not change). Do not re-record
+`answers.tsv` to make a refactor pass.
+
 ## Build
 
 ```
