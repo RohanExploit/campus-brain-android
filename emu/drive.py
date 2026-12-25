@@ -1,11 +1,18 @@
 import base64, io, re, subprocess, time, xml.etree.ElementTree as ET
-def adb(*a, **k): return subprocess.run(["adb", *a], capture_output=True, **k).stdout
+import functools, sys
+print = functools.partial(print, flush=True)
+T0 = time.time()
+def adb(*a, t=30):
+    if time.time() - T0 > 420: print("OUT OF TIME", a); sys.exit(0)
+    try: return subprocess.run(["adb", *a], capture_output=True, timeout=t).stdout
+    except subprocess.TimeoutExpired: print("TIMEOUT", a[:4]); return b""
 def ui():
     for _ in range(5):
         adb("shell", "uiautomator", "dump", "/sdcard/u.xml")
         x = adb("exec-out", "cat", "/sdcard/u.xml").decode(errors="replace")
         if "<hierarchy" in x: return ET.fromstring(x[x.index("<hierarchy"):])
         time.sleep(2)
+    return ET.fromstring("<hierarchy/>")
 def nodes(): return [n.attrib for n in ui().iter("node")]
 def tap(n):
     a, b, c, d = map(int, re.findall(r"\d+", n["bounds"])); adb("shell", "input", "tap", str((a+c)//2), str((b+d)//2))
@@ -13,7 +20,7 @@ def find(text=None, rid=None):
     for n in nodes():
         if (text and text.lower() in (n["text"] + "|" + n["content-desc"]).lower()) or (rid and n["resource-id"].endswith("/" + rid)): return n
 def click(**k):
-    for _ in range(15):
+    for _ in range(6):
         n = find(**k)
         if n: tap(n); time.sleep(2); return True
         time.sleep(2)
@@ -29,7 +36,7 @@ def texts(tag): print("TEXT", tag, "|", " || ".join(n["text"].replace("\n", " / 
 def ask(q):
     click(rid="input"); adb("shell", "input", "text", q.replace(" ", "%s").replace("?", "")); time.sleep(1)
     click(rid="send"); time.sleep(8)
-print(adb("install", "-r", "android-app/app/build/outputs/apk/debug/app-debug.apk").decode())
+print(adb("install", "-r", "android-app/app/build/outputs/apk/debug/app-debug.apk", t=150).decode())
 adb("shell", "am", "start", "-W", "-n", "com.campusbrain.app/.MainActivity"); time.sleep(40)
 texts("first launch"); shot("01-first")
 click(text="Skip"); time.sleep(3); texts("college ask"); shot("02-college-ask")

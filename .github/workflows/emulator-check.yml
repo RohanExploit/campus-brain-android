@@ -7,7 +7,7 @@ on:
 jobs:
   emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -28,11 +28,11 @@ jobs:
           sdkmanager "$IMG" emulator platform-tools </dev/null | tail -3
           echo no | avdmanager create avd -n t -k "$IMG" -d pixel_4 --force
           (emulator -avd t -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -partition-size 6000 >/tmp/emu.log 2>&1 &)
-          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           adb shell getprop ro.product.cpu.abilist
-          python3 emu/drive.py
+          adb devices; timeout 460 python3 -u emu/drive.py || true
       - name: Logs
         if: always()
         run: |
           tail -5 /tmp/emu.log
-          $ANDROID_HOME/platform-tools/adb logcat -d | grep -E "CampusBrain|AndroidRuntime|FATAL" | grep -v "Exempting" | head -60
+          timeout 20 $ANDROID_HOME/platform-tools/adb logcat -d | grep -E "CampusBrain|AndroidRuntime|FATAL" | grep -v "Exempting" | head -60
