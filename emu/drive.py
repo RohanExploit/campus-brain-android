@@ -27,16 +27,13 @@ def click(**k):
     print("NOT FOUND", k); return False
 def shot(name):
     png = adb("exec-out", "screencap", "-p")
-    p = f"/tmp/{name}.png"; open(p, "wb").write(png)
-    subprocess.run(["convert", p, "-resize", "540x", "-quality", "70", f"/tmp/{name}.jpg"])
-    try: data = open(f"/tmp/{name}.jpg", "rb").read()
-    except OSError: data = b""
-    print(f"SHOT {name} {base64.b64encode(data).decode()}")
+    print(f"SHOT {name} {base64.b64encode(png).decode()}")
 def texts(tag): print("TEXT", tag, "|", " || ".join(n["text"].replace("\n", " / ") for n in nodes() if n["text"]))
 def ask(q):
     click(rid="input"); adb("shell", "input", "text", q.replace(" ", "%s").replace("?", "")); time.sleep(1)
     click(rid="send"); time.sleep(8)
 print(adb("install", "-r", "android-app/app/build/outputs/apk/debug/app-debug.apk", t=150).decode())
+adb("shell", "wm", "size", "720x1520"); adb("shell", "wm", "density", "290"); time.sleep(3)
 adb("shell", "am", "start", "-W", "-n", "com.campusbrain.app/.MainActivity"); time.sleep(40)
 texts("first launch"); shot("01-first")
 click(text="Skip"); time.sleep(3); texts("college ask"); shot("02-college-ask")
