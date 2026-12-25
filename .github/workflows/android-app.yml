@@ -70,7 +70,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p app/src/main/assets/minilm
-          gh release download assets-v1 --repo "$GITHUB_REPOSITORY"             --pattern model.onnx --pattern vocab.txt --dir app/src/main/assets/minilm --clobber
+          gh release download assets-v1 --repo "$GITHUB_REPOSITORY"             --pattern model.onnx --dir app/src/main/assets/minilm --clobber
           ls -la app/src/main/assets/minilm/
 
       # Said out loud, before the suite runs, because the previous behaviour was
@@ -168,7 +168,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: unit-test-results
-          path: android-app/app/build/reports/tests/testDebugUnitTest
+          path: |
+            android-app/app/build/reports/tests/testDebugUnitTest
+            android-app/app/build/reports/jvm-battery
           retention-days: 14
           if-no-files-found: warn
 
