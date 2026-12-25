@@ -40,6 +40,13 @@ object RouterSmoke {
         Case("who won the 2019 cricket world cup", Route.FACT, "out of corpus - expect abstention"),
     )
 
+    /** Every question the pack suggests has to have an answer. */
+    fun suggestions(repo: BrainRepository): List<Check> = repo.pack.ui.suggestions.map { s ->
+        val r = runCatching { repo.router.answer(s.question) }.getOrNull()
+        Check("${repo.pack.name}: ${s.question}", r != null && !r.abstained,
+            r?.answer?.take(120) ?: "threw")
+    }
+
     fun run(repo: BrainRepository): List<Check> {
         val checks = mutableListOf<Check>()
         var routeOk = 0

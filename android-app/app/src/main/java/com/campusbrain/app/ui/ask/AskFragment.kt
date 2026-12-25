@@ -7,9 +7,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialFadeThrough
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.campusbrain.app.R
@@ -18,6 +22,8 @@ import com.campusbrain.app.data.BrainRepository
 import com.campusbrain.app.data.InitState
 import com.campusbrain.app.data.auth.Licensing
 import com.campusbrain.app.databinding.FragmentAskBinding
+import com.campusbrain.app.pack.OrgPack
+import com.campusbrain.app.pack.PackChoice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -45,6 +51,9 @@ class AskFragment : Fragment() {
     private val binding get() = _binding!!
     private lateinit var adapter: MessageAdapter
 
+    /** The organization on screen, or null before the first one is drawn. */
+    private var shown: OrgPack? = null
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?,
     ): View {
@@ -53,30 +62,21 @@ class AskFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        adapter = MessageAdapter { docId ->
+        adapter = MessageAdapter(ownWords = { shown?.ui?.say(it) ?: it }) { docId ->
             findNavController().navigate(
                 R.id.docDetailFragment, Bundle().apply { putString("docId", docId) })
         }
         binding.messages.layoutManager = LinearLayoutManager(requireContext())
         binding.messages.adapter = adapter
 
-        // One suggestion per route, so a demo can exercise all four in four taps.
-        //
-        // Cleared first. The row is rebuilt from an empty inflated view every
-        // time this fragment's view is created, so today it is a no-op — but
-        // a second pass over a populated row would stack five more chips
-        // behind the first five, and the ones underneath would be the dead
-        // controls this loop is otherwise careful not to produce.
-        binding.chipRow.removeAllViews()
-        SUGGESTIONS.forEach { (label, query) ->
-            val chip = layoutInflater.inflate(R.layout.item_suggestion, binding.chipRow, false)
-            (chip as android.widget.TextView).text = label
-            // The label is what fits on a chip; the question is what gets
-            // asked. A screen reader should hear the second, because "Minimum
-            // attendance" does not tell anyone what pressing it will do.
-            chip.contentDescription = query
-            chip.setOnClickListener { submit(query) }
-            binding.chipRow.addView(chip)
+        showOrganization(PackChoice.current(requireContext()))
+        binding.orgSwitch.setOnClickListener { chooseOrganization() }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                BrainRepository.state.collect { s ->
+                    if (s is InitState.Ready) showOrganization(s.repo.pack)
+                }
+            }
         }
 
         binding.input.addTextChangedListener(object : TextWatcher {
@@ -97,6 +97,63 @@ class AskFragment : Fragment() {
         }
     }
 
+    /**
+     * Puts one organization on screen: its name, its opening line and its
+     * suggested questions. A change of organization clears the conversation,
+     * because an answer about one of them must never sit under the other's
+     * name.
+     */
+    private fun showOrganization(pack: OrgPack) {
+        if (shown?.id == pack.id) return
+        if (shown != null) {
+            adapter.clear()
+            binding.emptyHint.visibility = View.VISIBLE
+        }
+        shown = pack
+        binding.orgSwitch.text = getString(R.string.org_switch_fmt, pack.name)
+        binding.orgSwitch.visibility = if (OrgPack.all.size > 1) View.VISIBLE else View.GONE
+        binding.emptyTitle.text = pack.ui.askTitle ?: getString(R.string.ask_empty_title)
+        binding.input.hint = pack.ui.inputHint ?: getString(R.string.ask_hint)
+        binding.emptyBody.text = pack.ui.askHint ?: getString(R.string.ask_empty_hint)
+
+        // Cleared first: a second pass over a populated row would stack five
+        // more chips behind the first five.
+        binding.chipRow.removeAllViews()
+        pack.ui.suggestions.forEach { s ->
+            val chip = layoutInflater.inflate(R.layout.item_suggestion, binding.chipRow, false)
+            (chip as android.widget.TextView).text = s.label
+            // The label is what fits on a chip; the question is what gets
+            // asked. A screen reader should hear the second, because "Minimum
+            // attendance" does not tell anyone what pressing it will do.
+            chip.contentDescription = s.question
+            chip.setOnClickListener { submit(s.question) }
+            binding.chipRow.addView(chip)
+        }
+    }
+
+    private fun chooseOrganization() {
+        val packs = OrgPack.all
+        val now = packs.indexOfFirst { it.id == shown?.id }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.org_switch_title)
+            .setSingleChoiceItems(packs.map { it.name }.toTypedArray(), now) { dialog, which ->
+                dialog.dismiss()
+                if (which != now) switchTo(packs[which])
+            }
+            .setNegativeButton(R.string.org_switch_cancel, null)
+            .show()
+    }
+
+    private fun switchTo(pack: OrgPack) {
+        val context = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            // The screen follows BrainRepository.state, so it changes when the
+            // corpus has, and not before.
+            val ok = withContext(Dispatchers.IO) { BrainRepository.switchTo(context, pack) }
+            if (!ok) Toast.makeText(context, R.string.org_switch_failed, Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun submit(query: String) {
         if (query.isBlank()) return
         binding.input.setText("")
@@ -114,6 +171,9 @@ class AskFragment : Fragment() {
             val result: AnswerResult? = ready?.let {
                 withContext(Dispatchers.IO) { runCatching { it.repo.router.answer(query) }.getOrNull() }
             }
+            // Asked of one organization, finished after a switch to another:
+            // the conversation it belongs to is gone.
+            if (ready != null && ready.repo.pack.id != shown?.id) return@launch
             adapter.clearPending()
             when {
                 // Two different failures that used to share one sentence. The
@@ -171,25 +231,6 @@ class AskFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-    companion object {
-        /**
-         * Deliberately one per route: FACT, GLOBAL, LOCAL, TABULAR, plus a miss.
-         *
-         * Label and query are separate because the chip used to be captioned
-         * with the question it sent. The first of those is wider than the
-         * screen, so a student saw one pill spanning both edges and no sign
-         * that four more sat off to the right. The label is what fits on a
-         * chip; the query is still the full sentence the router is given, so
-         * the routes each one exercises are unchanged.
-         */
-        val SUGGESTIONS = listOf(
-            "Minimum attendance" to "What is the minimum attendance percentage?",
-            "Scholarships" to "What scholarships are available?",
-            "Hostel allotment" to "Who handles hostel allotment?",
-            "Pass percentage" to "What is the pass percentage?",
-            "Most failures" to "Which subject has the most failures?",
-        )
+        shown = null
     }
 }

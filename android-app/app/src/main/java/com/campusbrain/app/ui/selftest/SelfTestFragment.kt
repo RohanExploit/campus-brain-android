@@ -12,6 +12,7 @@ import com.campusbrain.app.RouterSmoke
 import com.campusbrain.app.SelfTest
 import com.campusbrain.app.data.BrainRepository
 import com.campusbrain.app.data.InitState
+import com.campusbrain.app.pack.OrgPack
 import com.campusbrain.app.databinding.FragmentSelfTestBinding
 import com.campusbrain.app.diag.CrashLog
 import kotlinx.coroutines.Dispatchers
@@ -77,9 +78,16 @@ class SelfTestFragment : Fragment() {
 
     private fun checksText(): String = when (val s = BrainRepository.state.value) {
         is InitState.Ready -> {
-            val checks = SelfTest.run(s.repo.db) +
-                SelfTest.embedderChecks(s.repo.db, s.repo.embedder) +
-                RouterSmoke.run(s.repo)
+            // The full list checks student tables and campus questions. Any
+            // other organization gets the checks that make sense for it.
+            val checks = if (s.repo.pack.records is OrgPack.Records.StudentResults) {
+                SelfTest.run(s.repo.db) +
+                    SelfTest.embedderChecks(s.repo.db, s.repo.embedder) +
+                    RouterSmoke.run(s.repo)
+            } else {
+                RouterSmoke.suggestions(s.repo) +
+                    SelfTest.embedderChecks(s.repo.db, s.repo.embedder)
+            }
             val failed = checks.count { !it.ok }
             buildString {
                 append(if (failed == 0) "ALL ${checks.size} CHECKS PASSED\n\n"

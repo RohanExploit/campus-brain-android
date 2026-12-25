@@ -199,7 +199,7 @@ class DocsFragment : Fragment() {
                 c.importIcon.setImageResource(R.drawable.ic_check)
                 c.importTitle.text = getString(R.string.import_ok_title_fmt, r.title)
                 c.importBody.text =
-                    getString(R.string.import_ok_body_fmt, passages(r.chunks))
+                    ownWords(getString(R.string.import_ok_body_fmt, passages(r.chunks)))
                 // The limitations, stated at the moment the claim is made.
                 //
                 // Both, when both apply — not one or the other. They are
@@ -210,7 +210,7 @@ class DocsFragment : Fragment() {
                 // caveat follows because it describes a missing model file and
                 // can stop being true.
                 c.importNote.text = buildString {
-                    append(getString(R.string.import_graph_note))
+                    append(ownWords(getString(R.string.import_graph_note)))
                     if (state.keywordOnly) {
                         append("\n\n")
                         append(getString(R.string.import_keyword_only_note))
@@ -286,10 +286,14 @@ class DocsFragment : Fragment() {
         binding.count.text = when {
             t.isNotEmpty() -> getString(R.string.docs_count_filtered_fmt, shown.size, all.size)
             mine == 0 -> getString(R.string.docs_count_fmt, all.size)
-            else -> getString(R.string.docs_count_split_fmt, all.size - mine, mine)
+            else -> ownWords(getString(R.string.docs_count_split_fmt, all.size - mine, mine))
         }
         adapter.submit(shown)
     }
+
+    /** "college" for a college, and whatever the pack calls itself otherwise. */
+    private fun ownWords(text: String): String =
+        (BrainRepository.state.value as? InitState.Ready)?.repo?.pack?.ui?.say(text) ?: text
 
     private fun confirmRemove(doc: DocumentSummary) {
         // Deleting the student's own file is irreversible and there is no undo
@@ -297,7 +301,7 @@ class DocsFragment : Fragment() {
         // the affordance is GONE on those rows.
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.remove_title)
-            .setMessage(R.string.remove_body)
+            .setMessage(ownWords(getString(R.string.remove_body)))
             .setNegativeButton(R.string.remove_cancel, null)
             .setPositiveButton(R.string.remove_confirm) { _, _ -> remove(doc) }
             .show()

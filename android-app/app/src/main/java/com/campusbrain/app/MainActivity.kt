@@ -114,36 +114,18 @@ class MainActivity : AppCompatActivity() {
                     binding.statusPillState.text = s.message.lineSequence().first()
                     Toast.makeText(this@MainActivity, s.message, Toast.LENGTH_LONG).show()
                 }
-                is InitState.Ready -> {
-                    val m = s.repo.db.meta
-                    val docs = m["document_count"]
-                        ?: withContext(Dispatchers.IO) {
-                            runCatching { s.repo.docs.all().size.toString() }.getOrNull()
-                        }
-                    if (docs != null) {
-                        // Without the embedder, retrieval finds the words the
-                        // student typed rather than what they meant, and every
-                        // document they import is indexed the same degraded
-                        // way. Stated here rather than left silent, but in the
-                        // tertiary ramp beside the count: it is a caveat on the
-                        // corpus, not an alarm, and the offline claim next to
-                        // the live dot is the one thing the header must not
-                        // give up.
-                        binding.statusPillDocs.text =
-                            if (s.repo.vectorReady) "$docs documents"
-                            else "$docs documents · keyword only"
-                        binding.statusPillDocs.visibility = View.VISIBLE
-                    }
-                    if (!s.repo.fts.available) {
-                        // Not a crash, but the user should know retrieval is
-                        // running on the degraded keyword path.
-                        binding.statusPillState.text =
-                            "FTS5 unavailable — using LIKE fallback (results will be weaker)"
-                    }
-                }
+                is InitState.Ready -> showCorpus(s.repo)
                 InitState.Loading -> Unit
             }
             binding.header.visibility = View.VISIBLE
+        }
+
+        // The organization can change while the app is open. The document count
+        // and the Results tab belong to it, so they follow it.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                BrainRepository.state.collect { if (it is InitState.Ready) showCorpus(it.repo) }
+            }
         }
 
         // The licence slot, followed rather than sampled.
@@ -188,6 +170,35 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             val hadSharedDocument = handleSharedDocument(intent)
             if (!hadSharedDocument) maybeWelcome(navController)
+        }
+    }
+
+    private suspend fun showCorpus(repo: BrainRepository) {
+        // Looking up one student by roll number means nothing where the
+        // records are not students.
+        binding.bottomNav.menu.findItem(R.id.resultFragment)?.isVisible = repo.pack.ui.recordsTab
+
+        val docs = repo.db.meta["document_count"]
+            ?: withContext(Dispatchers.IO) {
+                runCatching { repo.docs.all().size.toString() }.getOrNull()
+            }
+        if (docs != null) {
+            // Without the embedder, retrieval finds the words the student typed
+            // rather than what they meant, and every document they import is
+            // indexed the same degraded way. Stated here rather than left
+            // silent, but in the tertiary ramp beside the count: it is a caveat
+            // on the corpus, not an alarm, and the offline claim next to the
+            // live dot is the one thing the header must not give up.
+            binding.statusPillDocs.text =
+                if (repo.vectorReady) "$docs documents"
+                else "$docs documents · keyword only"
+            binding.statusPillDocs.visibility = View.VISIBLE
+        }
+        if (!repo.fts.available) {
+            // Not a crash, but the user should know retrieval is running on the
+            // degraded keyword path.
+            binding.statusPillState.text =
+                "FTS5 unavailable — using LIKE fallback (results will be weaker)"
         }
     }
 

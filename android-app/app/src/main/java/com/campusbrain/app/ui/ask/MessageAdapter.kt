@@ -27,6 +27,8 @@ sealed interface Message {
 }
 
 class MessageAdapter(
+    /** App copy in the organization's own words. See OrgPack.Ui.say. */
+    private val ownWords: (String) -> String = { it },
     private val onSourceClick: (String) -> Unit,
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -53,6 +55,13 @@ class MessageAdapter(
     fun clearPending() {
         val i = items.indexOfLast { it is Message.Pending }
         if (i >= 0) { items.removeAt(i); notifyItemRemoved(i) }
+    }
+
+    /** Empties the conversation. Used when the organization changes. */
+    fun clear() {
+        val n = items.size
+        items.clear()
+        notifyItemRangeRemoved(0, n)
     }
 
     override fun getItemCount() = items.size
@@ -179,8 +188,10 @@ class MessageAdapter(
                     // reads exactly as it did before import existed and the
                     // only citation that announces itself is the one the
                     // student is responsible for.
-                    chip.findViewById<TextView>(R.id.sourceOrigin).visibility =
-                        if (s.isUserAdded) View.VISIBLE else View.GONE
+                    chip.findViewById<TextView>(R.id.sourceOrigin).apply {
+                        text = ownWords(text.toString())
+                        visibility = if (s.isUserAdded) View.VISIBLE else View.GONE
+                    }
                     chip.setOnClickListener { onSourceClick(s.docId) }
                     sources.addView(chip)
                 }
