@@ -23,28 +23,6 @@ Problem, approach and measured results: **[`docs/OVERVIEW.md`](docs/OVERVIEW.md)
 
 ---
 
-## iQOO Builders Cup – India Edition (Dec 2026)
-
-**Track:** Smart Education · **Team:** Rohan Gaikwad (lead) · Full idea submission:
-**[`docs/IQOO_BUILDERS_CUP.md`](docs/IQOO_BUILDERS_CUP.md)**
-
-**Disclosure.** Company Brain existed before the Cup. The engine, benchmark and first
-Android client were built between August and September 2026, and an earlier version was
-submitted to the iQOO Hackathon 2026 (`docs/iqoo_submission.pdf`, 25 Aug 2026). Everything
-under [Shipped](#shipped) predates the Cup. This repo is the live link for the **idea**;
-the Cup build is new work on a separate branch, listed below, so judges can tell old
-from new.
-
-| Built before the Cup (Aug–Sep 2026) | To be built during the Cup (Dec 16–27) |
-|---|---|
-| Four-route retrieval engine, 88.9% on 208 questions | Vector arm enabled on-device, so LOCAL and GLOBAL questions work on the phone |
-| Native Android client, extractive, no `INTERNET` permission | Voice questions in Marathi, Hindi and English, transcribed on the phone |
-| 415 Python + 41 Kotlin tests | 208-question benchmark re-run on the iQOO 16 itself, with battery, heat and memory measured |
-| FTS5 fix via bundled SQLite | Graph edges built on the phone instead of laptop-side |
-| | Release build verified on hardware (it has never run on a device) |
-
----
-
 ## The problem
 
 A student's own record is the one document they cannot get an answer out of. Today that
@@ -116,7 +94,7 @@ checkout; the Android numbers were read off the demo handset.
 ### Shipped: the native Android client (`android-app/`)
 
 Kotlin, XML views, no backend. The whole router runs on the handset against a
-1.9 MB SQLite bundle. Measured on the demo device (vivo I2501 / iQOO, Android 16,
+1.9 MB SQLite bundle. Measured on the demo device (vivo I2501, Android 16,
 arm64-v8a):
 
 | | |
@@ -203,7 +181,7 @@ Three findings from our own measurement, each of which contradicted the obvious 
    scored **66.8%** against 80.8% for the sloppy router, because misrouting was accidentally
    rescuing questions. Repair the destinations first, and the same work becomes a gain.
 
-**We grade ourselves harder than the judges will.** Two of four candidate improvements were
+**We grade ourselves hard.** Two of four candidate improvements were
 rejected by our own pre-registered gates — one of them after it had already passed its first
 run and then failed replication. That is the standard the 88.9% was held to.
 

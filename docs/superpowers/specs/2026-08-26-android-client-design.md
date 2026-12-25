@@ -38,33 +38,10 @@ the constraint has been violated.
 
 | Decision | Choice | Why |
 |---|---|---|
-| Where the model runs | On the laptop; the phone is a client | The engine needs 4 GB of VRAM. The event's own framing is "Office Kit bridging the phone to deeper laptop compute when you need it." |
+| Where the model runs | On the laptop; the phone is a client | The engine needs 4 GB of VRAM. |
 | Framework | Flutter | Already shipped a Flutter Android app. Genuinely native UI, not a webview. |
 | Where it builds | GitHub Actions | No Android SDK, no Flutter SDK, no Gradle locally, and the installed JDK is 23 while the Android Gradle Plugin wants 17. CI runners have all of it. |
 | OCR | On-device (ML Kit) | Keeps the backend untouched, works with no laptop, and counts as on-device AI. |
-| Timing | Built before the event | Founder decision, taken with the "built at the venue" norm noted. |
-
-## Scoring context
-
-The event rubric is 75% jury, 25% device telemetry:
-
-| Weight | Criterion | Scored by |
-|---|---|---|
-| 30% | End product quality — does it work, would someone keep using it | Jury |
-| 20% | Novelty and impact | Jury |
-| 15% | Creative phone use — camera, voice, on-device AI | HackTracker |
-| 15% | Technical depth — architecture, robustness, real use of hardware | Jury |
-| 10% | Office Kit usage — phone/laptop bridge | HackTracker |
-| 10% | Demo and presentation | Jury |
-
-Two consequences for this design:
-
-1. **The 15% names camera, voice and on-device AI.** This app has all three:
-   Android speech recognition, the camera, and ML Kit OCR running locally.
-2. **Office Kit is not something this app integrates with.** It is a bridge
-   tool — screen mirror, shared clipboard, file transfer, remote control —
-   between phone and laptop, and its 10% is measured on usage while building,
-   not on any app capability. There is nothing to build for it.
 
 ## Architecture
 
@@ -289,7 +266,6 @@ Deliberately excluded, each for a stated reason:
   and it adds local storage and a migration concern.
 - **QR pairing.** Genuinely nice, but the settings screen plus a connection test
   solves the same problem, and the connection test is worth more on the floor.
-- **Office Kit integration.** Nothing to integrate with; see Scoring context.
 - **iOS.** No device, no build target, not scored.
 
 ## Open risk
