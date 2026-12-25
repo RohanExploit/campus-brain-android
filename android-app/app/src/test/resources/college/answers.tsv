@@ -1,0 +1,685 @@
+TABULAR	false	e7afb2e014f4aabb	3205090e391cd6c7	how many students failed
+TABULAR	false	e7afb2e014f4aabb	3205090e391cd6c7	How many students failed?
+TABULAR	false	e7afb2e014f4aabb	5c0bca57b788ea35	number of students who failed
+TABULAR	false	e7afb2e014f4aabb	3205090e391cd6c7	how many failed the exam
+TABULAR	false	e7afb2e014f4aabb	9d9d03377ae73454	count of failed students
+TABULAR	false	e7afb2e014f4aabb	c50fed86c4cd25f0	how many students did not pass
+TABULAR	false	e7afb2e014f4aabb	3205090e391cd6c7	how many students failedm
+TABULAR	false	e7afb2e014f4aabb	3205090e391cd6c7	how many studnets failed
+TABULAR	false	e7afb2e014f4aabb	3205090e391cd6c7	how many students  failed
+TABULAR	false	71f702ccd6880510	88c6b3cafcb9210c	how many students failed at least two subjects
+TABULAR	false	e8154aa177a25b67	88c6b3cafcb9210c	how many students failed more than two subjects
+TABULAR	false	c508ff8c85fe6b78	47ab77584182d063	what is the pass percentage
+TABULAR	false	7dcabc0612fa1c1a	1aef219829f9e9d7	which subject has the most failures
+TABULAR	false	797af2524557696a	c528198044945b7e	what is the highest SGPA
+TABULAR	false	65f55a6a673352f6	fe0b1015f0b65026	how many students scored above 9.0 SGPA
+TABULAR	false	9c53eac21dfed7e5	bf325771bd2b647a	how many students got an A+ grade
+TABULAR	false	31fb53cabea7de25	474a15f331b69c3a	list students who scored 10 SGPA
+FACT	true	841a800c94336168	d390a0f79145afb1	who won the 2019 cricket world cup
+FACT	true	94a43d0f7cc973cd	9f022743d8631476	what is the capital of France
+TABULAR	true	6a9680a99b09895b	a67437aafefd416f	how many students failed at IIT Bombay
+FACT	false	8c9f05f5cda15670	d9e29612bff928d7	minimum attendance to sit exams
+FACT	false	8c9f05f5cda15670	053c94e7ba756b4f	how much attendance do I need
+FACT	false	e13ff1d14769eee8	934e54b2eae34562	can I write the exam with 60% attendance
+TABULAR	false	94bc740f29fb5590	2de19dd266b80eaa	how many students have SGPA below 6
+TABULAR	false	49e1c8fbcc470449	e402c95e3d4503ff	how many students below 6 SGPA also failed
+TABULAR	false	148fe25c984c708d	cd568c006063a3b8	how many students failed more than one subject and have SGPA below 6
+TABULAR	false	37dd498510778306	51d719239ccd02b3	what is the average SGPA
+TABULAR	false	2a8bcab96de116ec	6333045387d9b67e	what is the average SGPA of students who failed
+TABULAR	false	96e9e68be8694581	3f4dc4a1d7705986	which subject has the lowest pass rate
+TABULAR	false	96e9e68be8694581	c2b4eecb726410d8	which subject do students struggle with most
+FACT	false	005dd50443177292	a7e8e23b6be830be	am I eligible for a scholarship if my attendance is 70 percent
+FACT	false	57f51e7bd51cf98f	97cdc475cd06ac98	can a student with a backlog apply for the merit scholarship
+FACT	true	84ad7f5bed0ae90a	f79dc1f62a834390	what happens to my scholarship if I am debarred for attendance
+TABULAR	false	0ec828af4af0254c	aa861267de5651b3	how is the college doing overall this semester
+TABULAR	false	c508ff8c85fe6b78	5321cf5036da2de6	is the pass rate good or bad
+TABULAR	false	8fab49f7b08b9704	45fd7499a4b23e1c	how many students have no backlogs
+TABULAR	false	a345ba455b154e81	2c3181ede33f4e2f	which students did not appear for the exam
+TABULAR	false	4b8bd95a96592d76	bf325771bd2b647a	how many students got an O grade
+TABULAR	false	d81a268e00ad4bcc	fe0b1015f0b65026	how many students scored above 9.5 SGPA
+FACT	true	5cad24a55b07ddd0	cd855cbd85341fa4	list students who were caught cheating
+TABULAR	false	64c66cd6d811ccbc	dfcbe9ce27f79b3c	how many students failed and what is the pass percentage
+FACT	false	a3cb3e0de2151f5f	e396450ede7700a3	what is the minimum attendance and what happens if I miss it
+FACT	false	f6a0dff33955e8ca	16e273cfeb1d0217	What is the minimum attendance percentage?
+TABULAR	false	00c4557255e7f63a	95bc8612180311ed	Did student 23067571263053 pass?
+TABULAR	false	00c4557255e7f63a	03927b782350f885	roll no 23067571263053
+GLOBAL	true	11a68419693caabb	28a6f713610e3406	student mentorship program
+TABULAR	false	c2837a1ab661075f	09512deafe0fb986	what is the fail percentage
+TABULAR	false	412be92f15c86228	54409d63cb714434	top 3 by sgpa
+TABULAR	false	71f702ccd6880510	88c6b3cafcb9210c	how many students failed two or more subjects
+TABULAR	false	39d9edaf29d9b0bf	f18053e12f29dc39	how many students are there
+FACT	false	91f7ca2963a2fe21	79e05d0ac3203682	authors of RAG-MicroSim
+FACT	false	dd8f071000875b1e	f9e8ec6d166d6a84	What documents do I need for a bonafide certificate?
+GLOBAL	false	2f6f3e37814169ef	dfa78c46eae10798	What scholarships are available?
+LOCAL	false	c129476b95d16aca	2859f8b78c48d7c1	Who handles hostel allotment?
+TABULAR	false	c508ff8c85fe6b78	47ab77584182d063	What is the pass percentage?
+TABULAR	false	7dcabc0612fa1c1a	1aef219829f9e9d7	Which subject has the most failures?
+TABULAR	false	97d652592b98355a	39d2d8e5c0762d7b	what is the pass percentage for students with 75 percent attendance
+TABULAR	false	2abcc181c8f4d6c7	1c779acaade0cbed	how many students in the computer science department failed
+FACT	true	7ecc0996ebebdc84	1f6da3e731ee9065	did the template consume the whole question
+TABULAR	false	797af2524557696a	62bc78f38fb32eaf	who are the toppers
+TABULAR	false	7dcabc0612fa1c1a	1aef219829f9e9d7	which subject has the most failing grades
+FACT	false	ab58873c2a056e02	7897f1683eaa75f9	which students failed this semester
+TABULAR	false	06162fda9f1bb098	dbec83dacfe7a18d	students with sgpa more than 8 who failed
+TABULAR	false	06162fda9f1bb098	dbec83dacfe7a18d	how many students with more than 8 sgpa failed
+TABULAR	false	e8154aa177a25b67	799e1dac541bee82	students with more than 2 backlogs
+TABULAR	false	e8154aa177a25b67	5386bccec0fcf0bd	students who failed at least 3 subjects
+TABULAR	false	ce195b9502cf762c	dc93603ae5e5e2e2	how many students below 6 SGPA are in the hostel
+FACT	false	42c54c16957af543	82a64caf3067c3c1	marksheet of Rohan Gaikwad
+TABULAR	false	2dc5678dd119bf4c	bdc8e5580c766d5f	pass percentage for students with an AA grade
+TABULAR	false	37dd498510778306	51d719239ccd02b3	average sgpa of all students
+TABULAR	false	c508ff8c85fe6b78	2bbcbf83ec4ced20	Pass percentage: 90.5% (334 of 369 students passed)
+TABULAR	false	96e9e68be8694581	b4a8a52c8b6fab66	which subject has the highest failure rate
+FACT	false	8c9f05f5cda15670	434adc788979f26e	what is the minimum attendance
+FACT	true	cf36b17a6dc83ed2	ca79c7de7f2eef22	what happens if I miss it
+FACT	false	58e2bfef29d386fb	e899fc387369c335	list all students and their sgpa
+FACT	false	a981f809ff851271	c9f4a1007dd760ca	which students failed and have backlogs
+TABULAR	false	ac5fe06a2f14cdc2	62ef6f6f0984ee6a	students with more than 2 backlogs and low attendance
+FACT	false	c85e4652c6edf371	96b13870358ed28e	are  two  distinct  schemes  with  two  distinct  income  ceilings;  read  the
+FACT	false	45a3460397ae8f63	21e46b1f8ac215c1	minimum attendance of 70%, lower than the institute's general 75% minimum in the
+FACT	false	1218f5be5eec09a9	a574dcc5bfbf590b	am I eligible for the sports and cultural excellence scholarship with 70% attendance
+TABULAR	false	7aed1bb0915006a4	bf325771bd2b647a	how many students got an S grade
+TABULAR	false	4d4874594496a652	bf325771bd2b647a	how many students got a C grade
+FACT	true	38dfc8f3f6f989ce	9c663ea72581e5fa	how many students got a grade
+FACT	false	25f74d51bc2f7b00	d55e03176fd419a0	what grade did I get
+FACT	true	71800d03eba9aa66	8fb224e81fefd5ad	show me the grade of a student
+TABULAR	false	722145a644856345	bf325771bd2b647a	how many students got a B+ grade
+TABULAR	false	136fe5cad3e15208	bf325771bd2b647a	list students with an A- grade
+FACT	true	5f350b8a025caf45	0285e76d53e1fe03	how many students got an AA grade
+FACT	true	844cc6d798f9ebba	52925a911da9b76b	how many students got an FF grade
+FACT	true	0d47cca120b02ef1	b6da26988106ad58	what does grade AB mean
+FACT	true	cc9d557d7df6aef7	e0904d11b0fca10e	how many students got AU
+FACT	true	35e6b524852c90e3	cfb07f8cbe1f5eb7	which subject has no grade
+FACT	false	25f74d51bc2f7b00	08be110df313cae8	show me my grades
+FACT	true	0d47cca120b02ef1	7f30568433ddfe0e	what is the grade scale
+FACT	true	811c1fe4b155342e	e75a808b9ae442ac	what is my grade in sem 3
+TABULAR	false	412c9d650251c28b	474a15f331b69c3a	show me students who scored 8.5 sgpa
+FACT	true	aa5619be521717b5	a0b975dc21a6ec8b	students who scored well
+FACT	false	ea5ce84f615878c0	9c1f457b10127a77	what is the overall attendance of students
+TABULAR	false	a345ba455b154e81	2c3181ede33f4e2f	which students didn't appear for the exam
+TABULAR	false	a345ba455b154e81	16fa5a3af4fc09fa	how many students were absent from the exam
+TABULAR	false	a345ba455b154e81	16fa5a3af4fc09fa	how many students missed the exam
+FACT	true	45acdb82c2446a63	5ba31ccad6f21fba	how many days can I be absent
+FACT	false	8c9f05f5cda15670	f56f2c4126be1778	what is the attendance requirement to appear for the exam
+FACT	false	1fe02153a45081af	086bb856e8b04cad	what happens if a student does not appear for the exam
+TABULAR	false	8fab49f7b08b9704	786eedba2012646a	which students have no backlogs
+TABULAR	false	8fab49f7b08b9704	45fd7499a4b23e1c	how many students have zero backlogs
+TABULAR	false	a307bcd608a0d6c8	474a15f331b69c3a	which students have an sgpa of 8.82
+TABULAR	false	4f1e6260d22ca7e3	67168543fc747cb8	lowest 5 sgpa
+TABULAR	false	2ef1c951334d1406	1739d0ea5d46b9ba	sgpa of 2267571242025
+TABULAR	false	2ef1c951334d1406	2ed6ff6de1ef64f1	Roll Number: 2267571242025
+FACT	false	f73d5df8c03aeaca	6466d1862aa039ed	show me the student record
+TABULAR	false	c508ff8c85fe6b78	47ab77584182d063	pass percentage
+FACT	true	5115b1241ec3f32c	794996a2e61bb65f	which university is KRIET affiliated with
+FACT	false	9f13b7ff4d0c0004	6bed2b74e360a507	what programs offered
+GLOBAL	false	9f13b7ff4d0c0004	0e0925101a1876a6	what programs are offered
+FACT	false	58e2bfef29d386fb	0e196819ac8beff4	list all students
+FACT	true	15606465784ab977	c3699a2058fc93e0	which students failed
+FACT	false	4b11658c038d2fc4	0e09b816f7b581d5	students with backlog
+FACT	true	9ab7b1d9c1e011c0	fab63313aa05b8f4	When does the library close?
+FACT	true	841a800c94336168	d390a0f79145afb1	Who won the 2019 cricket world cup
+TABULAR	false	96e9e68be8694581	c2b4eecb726410d8	what is the hardest subject
+TABULAR	false	96e9e68be8694581	c2b4eecb726410d8	which subjects are students weakest in
+TABULAR	false	96e9e68be8694581	c2b4eecb726410d8	which subject do students do worst in
+GLOBAL	true	ac27e86ae89a1ee1	598b20edfc3c1880	what subjects are in the syllabus
+FACT	true	c10260ebd8f42bd6	06f6c30e0cc243c8	is the admission process difficult
+GLOBAL	false	621f1e503841afa8	666da3dfe20b4dbe	where do I find the syllabus
+TABULAR	false	0ec828af4af0254c	aa861267de5651b3	how did the students perform this semester
+GLOBAL	true	f6eea55ccad7bef8	72910d0af2957c92	how is the library doing
+GLOBAL	true	684acb58bf2b8e1d	b82678eb2227a51a	how is the library doing these days
+TABULAR	false	c508ff8c85fe6b78	47ab77584182d063	what is the overall pass percentage
+FACT	true	ff986e9a53b3a2b8	0936148fa034e958	when is the fee deadline
+TABULAR	false	1a7b47cbeadccbea	6f3e770994fb739d	which subject has the highest pass rate
+TABULAR	false	37dd498510778306	51d719239ccd02b3	what is the overall average sgpa of students
+TABULAR	false	2ef1c951334d1406	1739d0ea5d46b9ba	result of 2267571242025
+TABULAR	false	39d9edaf29d9b0bf	147032113bc3bdea	how many students have a result
+FACT	true	50581cef24986e85	b8ff615466aba91b	SGPA must stay on the 0-10 scale
+FACT	true	ff759c7f9ce83735	7b570cae3d5ef8ff	what is the fee for the library
+FACT	true	9ab7b1d9c1e011c0	fab63313aa05b8f4	when does the library close
+FACT	true	a77f68399d1a8cbb	b3f67513da18601c	what happens to my scholarship if I am debarred
+FACT	false	b4674138487cd035	81194ac6236a324d	what happens if I miss it attendance
+FACT	true	6fc0ccec8ce0210b	8a0ef27d02020a58	what are the consequences of missing the attendance requirement
+FACT	true	0cf54976bc509b17	17a016c920a7ce9a	am I allowed to reappear for a backlog subject
+GLOBAL	true	c60aea2387065868	95e3dae02e4d5688	Is the library open on Sunday
+GLOBAL	true	c60aea2387065868	95e3dae02e4d5688	is the library open on Sunday
+FACT	false	67fdb70ac912490f	2607e43c3a6c5d41	is the hostel warden available
+FACT	true	4d50c742f1643175	1f0d448f709bafba	how many students can apply for the merit scholarship
+FACT	false	4b11658c038d2fc4	2da0a0deab2d1b42	what are the consequences of a backlog
+FACT	true	356addf48ba2a089	73a6d7529a597694	who is the cricket team captain
+FACT	false	3e744094b4ce4dd8	2c5227ada9e4d377	can a student with a backlog apply for a scholarship
+FACT	true	4dfe093224d8d888	ab20522072a09b10	What happens if I miss the fee deadline
+FACT	true	4dfe093224d8d888	ab20522072a09b10	what happens if I miss the fee deadline
+FACT	false	3e744094b4ce4dd8	fbf964acbf3035ef	can I apply for the post matric scholarship
+FACT	false	0788bf5870617730	57cf3d3e08272730	what is the late fee
+FACT	false	3e744094b4ce4dd8	f0497b0d0894e062	who is eligible for the post-matric scholarship
+GLOBAL	false	6ceda515472b143a	f3d2fd0716d803f6	how do I apply for a scholarship
+FACT	false	8c9f05f5cda15670	36c918b391822771	minimum attendance
+FACT	false	de462b8c1ebd3eaa	bf627026dbd8d95b	when is the exam
+FACT	true	841a800c94336168	c01e35e36fbc07b1	how do I cook biryani
+FACT	true	841a800c94336168	58e5f3072b96947c	who won the cricket match
+FACT	true	841a800c94336168	ab43f8a0ead23388	what is the weather
+FACT	false	54e51b8099f995e8	ab5230fae87ec651	what is the deadline
+FACT	false	b4674138487cd035	d0fff1329205c5c0	what happens if my attendance is 70 percent
+FACT	false	c85e4652c6edf371	fd0b4b048292c86c	can I hold two scholarships at once
+FACT	false	1d4c2766d467bb6b	3b06ae65f42aab8a	am I debarred at 60 percent attendance
+FACT	false	da9a3c4671105686	ab1242cd94a63fd8	if I have one live backlog can I sit for the Ratnagiri Softworks drive
+FACT	false	4b11658c038d2fc4	d2ae3862eab8c9d0	can a student with a backlog register for a placement drive
+FACT	false	620ff48a72163654	516a8ea8d6c78bc6	what is the minimum attendance to be eligible for a scholarship
+LOCAL	false	ed8024936cda4ad7	27906bc89df2ba85	what happens if I am on the defaulter list
+FACT	false	f6a0dff33955e8ca	810db6ecbe9bea2c	how much can condonation raise my attendance
+FACT	false	f6a0dff33955e8ca	593adcd08b93b127	if my attendance is 68 percent can I get condonation
+FACT	false	8996c5c34806d797	2ba38b6724fd891b	what happens if I am debarred from the exam
+FACT	false	51605fbd6bcd202e	781d8fb2c27ce50d	can I still sit for a placement drive if I accepted an offer already
+LOCAL	false	a981f809ff851271	3a484a8c9ebfe9ff	what is the dress code for a placement drive
+FACT	false	c85e4652c6edf371	ae0189925df2c8cf	am I eligible for the merit scholarship if I have a backlog
+FACT	false	6a40d732ec69facf	d9c5e54dcd750073	can I renew a library book if I have a fine
+FACT	true	57963cda3b97a4df	8ba8dbd2ab63d1fc	what happens if I lose my id card
+FACT	false	429553af3399faea	520a0bdef8c4c647	what is the penalty for missing a placement drive
+FACT	false	e13ff1d14769eee8	8a49944b53eb6a2e	can I apply for condonation if my attendance is 60 percent
+FACT	false	b4674138487cd035	f5d73848e2902941	what happens if my attendance is 65 percent
+FACT	false	6a40d732ec69facf	27158641f5419ecb	is there a fine for a lost library book
+GLOBAL	false	0f6b83451b2c7142	c741a6b16e7ce949	what are the eligibility criteria for the sports and cultural excellence scholarship
+FACT	false	b0fea19ead76cfa8	c6ac1e03a142da83	what happens if I already have an offer and want to sit for another drive
+FACT	false	f87e06b050c59605	0e7b3714a1888efd	can I sit for the Konkangiri Analytics drive with 2 backlogs
+FACT	false	b5280a04a2b483dc	745319d0b6e35f2b	am I eligible for the Malvan Robotics drive with 1 backlog
+FACT	false	659ab8ef53c5e941	801d31aff12c952c	can I sit for the Vishalgad Power Systems drive with 2 live backlogs
+FACT	false	2900662d977bb42f	553cca1f0c7367cf	what is the minimum CGPA for the Ratnagiri Softworks drive
+FACT	false	b0fea19ead76cfa8	6fbcc84783577122	can I sit for a placement drive with a backlog
+FACT	true	ea94307a1e4a6ad9	79fccbe855bb5c1a	how many live backlogs are allowed for the Sindhu Cloud Systems drive
+FACT	false	de462b8c1ebd3eaa	3a45670aab1c8693	when does the odd semester start
+FACT	false	de462b8c1ebd3eaa	c74846c9ea4ef76b	what is the exam schedule for this semester
+FACT	false	6e47caa3652de7d6	b9a9962993484037	how do I pay the hostel fee
+FACT	true	736f54d75f429ff3	983b7b15b50c422f	how do I get my id card reissued
+FACT	false	dd8f071000875b1e	c974c18fd1ad5f07	how do I apply for a bonafide certificate
+FACT	false	db40c5e875908369	9b65ed31ace96571	how do I register for the even semester
+FACT	false	05b50ecb23058271	29bf35f6c63f405e	how do I renew my bus pass
+LOCAL	false	df2c9b6131853ec8	4d4d5d363ba7f017	what is the dress code policy
+LOCAL	true	aaca1201d9ae3c3f	34932b3e51858a6a	how do I register for convocation
+GLOBAL	true	4bef67388e993d42	87f8e8deb3f71f66	when is the holiday list published
+GLOBAL	true	a82d042f1319d929	b1b9c75064329a5b	what events are happening this semester
+FACT	false	87a3de16018a56e3	bc5e47929f94c6b7	who do I contact for the tech fest
+FACT	false	bf2925701d8208d6	10a6019e808af2fc	how do I join the NSS camp
+GLOBAL	true	87f65d13601d63fc	69d961fba8835c2c	what are the library rules
+LOCAL	true	eac41c36e43f9a76	c48a4422c78a4bf4	how do I file a grievance
+LOCAL	false	df2c9b6131853ec8	462dabdfa98b663b	what is the anti-ragging policy
+GLOBAL	false	d30d28c8814c7580	3632251c2ce79466	what training programmes are available this year
+LOCAL	false	463d2fe479df8b50	35ca012bcd7fc822	how do I use the incubation centre
+LOCAL	false	a981f809ff851271	67193cb5d8c984cb	what is the placement policy one-offer rule
+FACT	false	6e47caa3652de7d6	12cd0a8e3b8234a1	what is the late fee for tuition payment
+FACT	false	da9a3c4671105686	fb198e0f9bcebeba	if I have 1 backlog can I sit for the Ratnagiri Softworks drive
+FACT	false	88e0f425282383c6	1d1e5299c13843bc	can I sit for the Vishalgad Power Systems drive with 1 backlog
+FACT	false	da9a3c4671105686	c898c325897ede8a	if I have 1 live backlog can I sit for the Ratnagiri Softworks drive
+FACT	false	b0fea19ead76cfa8	6fbcc84783577122	can I sit for a placement drive with 1 backlog
+FACT	true	8114d60fc86ae3f0	5a46d2ed7710ea28	how long does a bonafide certificate take
+FACT	false	6ff17bb80ca7c538	0331d246164f5b92	can I write the exam with 80% attendance
+FACT	false	4fd64ef7595eef27	97927a7dab8ab206	am I eligible for the exam with 70% attendance
+FACT	false	54fdc8cc36978621	6706b1ce1ec5ed53	can I write the exam with 50% attendance
+FACT	false	dd8f071000875b1e	159243edb7923278	what documents do I need for a bonafide certificate
+FACT	false	e86020d83c80dd40	92a2b8a5c288648d	Students should re-check the notice board close to each date, since a subsequent
+FACT	true	0bc4ebe8a1410af2	d7735c4fa1301deb	which students were expelled for plagiarism
+FACT	true	0aab84f1f22ac0f5	8dd06748478a2749	what is the wifi password
+FACT	false	e13ff1d14769eee8	934e54b2eae34562	Can I write the exam with 60% attendance
+FACT	true	f78417f47d2516ad	6449e4bedccf8a9d	how long can I borrow robotics equipment
+FACT	true	66e4b93fb3dfce85	dc1e60054e8960dd	how many members does the robotics society have
+TABULAR	false	39d9edaf29d9b0bf	f18053e12f29dc39	how many students
+TABULAR	false	de5529ee80dbd13e	c9a28ea5e4b2dca3	Students who failed at least one subject must register for the supplementary
+FACT	false	1d4c2766d467bb6b	c24cc1228b0fbee4	am I eligible for the workshop with 60% attendance
+FACT	true	6d51cb350dfca62a	6e720d2f8045ccd9	how many sessions can I miss
+TABULAR	true	fa7ec9b181b1c6ca	bb54863f78080e90	how many students failed at Pune University
+TABULAR	true	35c3d50f67f6c3bc	50dbd325cf35d958	how many students passed at Harvard
+TABULAR	false	e7afb2e014f4aabb	3205090e391cd6c7	how many students failed at KRIET
+TABULAR	true	70b5a54a82060489	c11de2efcaf166dc	how many students failed at Sunrise College of Engineering
+TABULAR	false	d60ec8f128c20c46	05047ffeb729169a	what is the average sgpa of students who passed
+TABULAR	false	94bc740f29fb5590	2de19dd266b80eaa	students below 6 sgpa
+FACT	false	acf667bdc958d09e	5337b4eaef91e9dc	list all students with sgpa below 5.5
+TABULAR	false	a2ceb4710b180066	92667630ae7fe039	top 5 students by sgpa
+FACT	true	8534ee80894e3e0f	b14a4847e8833c1b	bottom 5 by sgpa
+TABULAR	false	47893d9f5539abb9	67168543fc747cb8	lowest 3 sgpa
+TABULAR	false	f1dcf4ab842a6fab	fe0b1015f0b65026	how many students have sgpa above 8
+TABULAR	false	d950e00de8d974cd	fe0b1015f0b65026	how many students have sgpa of at least 7.5
+TABULAR	false	e8154aa177a25b67	9bba451f4bb31547	which students failed at least three subjects
+TABULAR	false	71f702ccd6880510	1f83132b6ab7cffa	students who failed more than one subject
+TABULAR	false	1e4476ccf24c4eae	70f603bf87152318	who failed the most subjects
+TABULAR	false	339eb54515bc3a64	6e0a34828d83318a	how many students are in the supplementary exam
+TABULAR	false	d56399c49cc18b52	c50fed86c4cd25f0	number of students who passed
+TABULAR	false	1a7b47cbeadccbea	4bd8497941c097fa	which subject has the lowest fail rate
+TABULAR	false	96e9e68be8694581	c2b4eecb726410d8	hardest subject
+TABULAR	false	7dcabc0612fa1c1a	1aef219829f9e9d7	failures per subject
+TABULAR	false	7dcabc0612fa1c1a	25181c0b1654bff8	how many students failed BTCOC502
+TABULAR	false	0ec828af4af0254c	aa861267de5651b3	give me an overview of the semester results
+FACT	true	38dfc8f3f6f989ce	06ca2abf220a31ed	how many students have an EX grade
+TABULAR	false	0e76ffe3f21a965b	bf325771bd2b647a	how many students got a D grade
+GLOBAL	true	841a800c94336168	39eabb7d41ca0118	best biryani recipe
+FACT	true	841a800c94336168	37480811b9f0fece	what is the weather today
+FACT	true	841a800c94336168	2b496013e9761e43	when is the election
+GLOBAL	true	69857794b37f6cdf	69ac3bafa99126bb	explain photosynthesis
+FACT	true	770fd009fb15c752	044efa32eaf1cf15	what is a good laptop for engineering
+LOCAL	false	67fdb70ac912490f	2e6a59cca6c0cd81	who is the warden of the hostel
+FACT	true	d082a97cf9b17b19	d99d18c4b77b555d	what are the library timings
+FACT	true	5022131514385567	88e6d715d711ac8c	how do I apply for revaluation
+FACT	true	2d3e878abbf8696d	3eb50c02dd199983	when does the semester start
+GLOBAL	false	1f2cd775c814d54d	cca8eafec7598886	list of holidays
+LOCAL	false	4af7a3a92d8e553c	e339ee7dcbeeffcf	who is the principal
+FACT	false	7a80c42d854642b3	3edeeaded10cb61e	what is the dress code
+FACT	false	05b50ecb23058271	6e46399a70f9f62c	how do I get a bus pass
+FACT	false	846b8410a9485603	da29c999e52bd2dc	can I sit for the Ratnagiri Softworks drive with 2 backlogs
+FACT	false	4fd64ef7595eef27	a29e48b8e7985ab8	can I write the exam with 70% attendance
+FACT	false	b4674138487cd035	b2f77f3b0d3594cb	what happens if my attendance is below 65%
+FACT	true	9c6b92f0dab8aebc	5905354ba624e0c1	marksheet of nobody at all
+FACT	true	1212922af0f2ac09	add97bf5f591f625	result for zzzz
+TABULAR	false	5447999b4cfab663	3550ebe036feac49	search for patil
+FACT	true	88812ef39a9d73e9	07e62f1a4534dda5	kitni attendance chahiye
+FACT	true	5eaa2f4b6feb0cdb	ecbc15875476ca00	attendance kitni honi chahiye
+TABULAR	false	39d9edaf29d9b0bf	c827e568343bc7d5	What is the total number of students in the database?
+TABULAR	false	37dd498510778306	51d719239ccd02b3	What is the average SGPA of all students?
+TABULAR	false	d56399c49cc18b52	c50fed86c4cd25f0	How many students passed their semester examination?
+TABULAR	false	e7afb2e014f4aabb	c50fed86c4cd25f0	How many students failed their semester result overall?
+TABULAR	false	71f702ccd6880510	88c6b3cafcb9210c	How many students failed at least 2 subjects?
+TABULAR	false	b21d0ec90ecbaa60	88c6b3cafcb9210c	How many students failed at least 4 subjects?
+TABULAR	false	94bc740f29fb5590	2de19dd266b80eaa	How many students scored an SGPA below 6?
+TABULAR	false	df96697cbd45b702	2de19dd266b80eaa	How many students have an SGPA below 5?
+TABULAR	false	65f55a6a673352f6	fe0b1015f0b65026	How many students have an SGPA of 9 or above?
+TABULAR	false	797af2524557696a	92667630ae7fe039	Which student has the highest SGPA?
+TABULAR	false	450cec948dd595a2	f7e7f115fce696af	Which student has the lowest SGPA?
+FACT	true	cbd64e4b11d71f90	6a6bec6ddf6d3ee2	How many distinct subjects are there?
+TABULAR	false	339eb54515bc3a64	6e0a34828d83318a	How many students appeared for a supplementary examination?
+TABULAR	false	7dcabc0612fa1c1a	95b54205c7f855ff	What is the maximum number of subjects failed by any single student?
+TABULAR	false	b21d0ec90ecbaa60	5386bccec0fcf0bd	List the students who failed at least 4 subjects.
+TABULAR	false	990819cc77f60cb3	72ed5e2324eaae12	What is the average SGPA of students who took subject BTCOC501?
+TABULAR	false	4b8fbe4cfd6d71d6	c94a380422d022f5	What is the SGPA of student with roll number 23063181242025?
+TABULAR	false	db6d6e3424178381	f59e8205553acd07	What grade did student 23067571242061 get in subject BTCOE504A?
+TABULAR	false	00c4557255e7f63a	95bc8612180311ed	Did student 23067571263053 pass their semester examination?
+TABULAR	false	27df28e780990793	305b1eebfb29ad54	What is the SGPA of student 9999999999?
+FACT	true	814877b39708c90f	71f190e9544ef585	How many student records are currently flagged for review?
+FACT	false	91f7ca2963a2fe21	b02eb65f4c46a727	What is RAG-MicroSim?
+FACT	false	547683bc57aa5053	368228bf67a1a29e	Who are the authors of the RAG-MicroSim paper?
+FACT	false	91f7ca2963a2fe21	f5d89cfdc57e02eb	Which college are the RAG-MicroSim authors from?
+FACT	false	1fea18134dbac3b3	1431c5ce08bee5f4	What problem does the RAG-MicroSim paper address?
+FACT	false	57d01279b6e30e65	9cdec4d0f313a819	What contact email is listed for the RAG-MicroSim author?
+LOCAL	false	97c28cd120e086d5	0fe5a00b28be3d4c	What is ICEASTI 2026?
+FACT	false	46c4c6c0c90030db	2ad02fa7cc96e625	Which university is Navsahyadri (NGI) affiliated with?
+FACT	false	ce1001e7752d3e70	d2d82c4a8bed461c	In which year was Dr. Daulatrao Aher College of Engineering (DACOE) established?
+FACT	false	ce1001e7752d3e70	ff365ad89b59309b	Which university is DACOE Karad affiliated with?
+FACT	false	ce1001e7752d3e70	8ad4d61699a6f216	Which engineering programs does DACOE offer?
+FACT	false	367aad4a821630e5	c16cdb8f7be4ffc0	What kind of models does the RAG-MicroSim paper describe as opaque black boxes?
+FACT	false	026bb98753e5fe01	ca89227a13d44d54	Who are Rohan Gaikwad's co-authors on the RAG-MicroSim paper?
+FACT	false	42c54c16957af543	72b77ed1d38fe24a	What institution is Rohan Gaikwad affiliated with?
+LOCAL	true	ee380c017d20f8d0	cb3ebf0b1f0ea67d	Who are the chief patrons of the ICETIS conference?
+LOCAL	false	ce1001e7752d3e70	d0d67f64fc51e6c0	Which trust runs DACOE Karad?
+FACT	false	43c002c9f93617a4	3ca0523fb33dff5e	Which college is Rutuja Darekar associated with?
+FACT	false	488386350db29b72	0e2f499290e47062	In which city is Yashoda Technical Campus located?
+GLOBAL	true	8e007020c29e0017	6cb735ec27f1306a	What are the main research topics across the documents?
+GLOBAL	false	97c28cd120e086d5	be608bb2697370e8	What conferences are mentioned across the document collection?
+GLOBAL	true	e4a6bbd26713eb4c	440e7dc81c124114	Summarize the key themes of the document collection.
+FACT	false	db39abb80561bc4f	697eb05bfba2392d	Which academic institutions appear across the documents?
+FACT	false	6e47caa3652de7d6	58aaa984d49b90d2	List all students in the Quantum Computing department.
+GLOBAL	false	89988c0f662bbbdc	a16ae72e14ccde2e	What is the overall subject area of the research papers in the corpus?
+FACT	false	142b27e0bb5ede82	e46ae74554ace24d	Which publisher or organizer is associated with the sample paper template?
+TABULAR	false	d56399c49cc18b52	c50fed86c4cd25f0	How many students passed the semester examination?
+TABULAR	false	e7afb2e014f4aabb	3205090e391cd6c7	How many students failed the semester examination?
+TABULAR	false	e8154aa177a25b67	88c6b3cafcb9210c	How many students failed at least 3 subjects?
+TABULAR	false	412be92f15c86228	92667630ae7fe039	List the top 3 students by SGPA.
+TABULAR	false	797af2524557696a	c528198044945b7e	Who has the highest SGPA?
+TABULAR	false	450cec948dd595a2	f7e7f115fce696af	Which students have the lowest SGPA?
+TABULAR	false	94bc740f29fb5590	2de19dd266b80eaa	How many students have an SGPA below 6.0?
+TABULAR	false	e7afb2e014f4aabb	3205090e391cd6c7	How many students failed the Professional Elective I paper?
+TABULAR	false	37dd498510778306	51d719239ccd02b3	What is the average SGPA across all students?
+TABULAR	false	1579f06e5f535cd1	e3824dfdf8361620	What is the result of student 23063181243012?
+TABULAR	false	1579f06e5f535cd1	b6cb55a505560b7c	What is the SGPA of roll number 23063181243012?
+FACT	false	1aa1e19f0470b37a	52cc80071081f0b2	What is the sanctioned faculty strength of the Department of Computer Science and Engineering?
+FACT	false	692ee39599434911	5d4e36861a5f301b	What is the sanctioned faculty strength of the Department of Information Technology?
+FACT	false	69160f7c38e2624d	cdff09b61dfe105b	What is the sanctioned faculty strength of the Department of Electronics and Telecommunication?
+FACT	false	1aa1e19f0470b37a	123605cb1948d5f7	What is the sanctioned faculty strength of the Department of Mechanical Engineering?
+FACT	false	1aa1e19f0470b37a	f17acd116e22291d	What is the sanctioned faculty strength of the Department of Civil Engineering?
+FACT	false	692ee39599434911	d5ccdff813025316	What is the sanctioned faculty strength of the Department of Electrical Engineering?
+FACT	false	0e2400a960141ef3	633fc4cc04d6e6be	What is the sanctioned faculty strength of the Department of Artificial Intelligence and Data Science?
+FACT	false	69160f7c38e2624d	29f8b3e5cfb7f550	What is the sanctioned faculty strength of the Department of Chemical Engineering?
+FACT	true	a54c1741c483efdd	bc5bffb86e1093d8	When was the High Performance Computing Laboratory commissioned?
+FACT	false	ed2dddfa475f9df5	9677e8760cc8ad97	When was the Cyber Security Laboratory commissioned?
+FACT	false	1ea1a26360e53ac9	a8fba342ea6ae7d6	When was the Data Analytics Studio commissioned?
+FACT	true	9319cbf1e5c58304	efd328863f258cbc	When was the Advanced Manufacturing Laboratory commissioned?
+FACT	true	c748a03d70b2d299	9a3d166d925c2cd7	When was the Thermal Engineering Laboratory commissioned?
+FACT	true	6a26a7efd1348d90	25e05df3a91f4ec6	When was the VLSI Design Laboratory commissioned?
+FACT	true	c1e71aed4223e802	0abd7863976a6e1e	When was the Structural Testing Laboratory commissioned?
+LOCAL	false	e0d2e3a512631c59	f1c5dd8f39b4fb2c	When was the Power Systems Laboratory commissioned?
+LOCAL	true	4a8647a1b572e9ed	a0e749542c95fdf3	When was the Process Control Laboratory commissioned?
+FACT	false	017cf7157459360f	e77cbb6208df847b	When was the Network Systems Laboratory commissioned?
+FACT	false	663fe02472f910de	266ef9d4b87615e9	What is the annual contract value for Trivendra Systems?
+LOCAL	true	2abb3b2d059dd645	8f26bda68171a24e	When does the contract with Konkan Facility Services end?
+FACT	false	663fe02472f910de	c1ffd9e36e244352	What is the annual contract value for Nashik Netcom?
+FACT	false	caad191c6b0eb3bb	cb32a69e850b87b8	When does the contract with Konkan Instruments end?
+FACT	true	ecd862f8ac7dc728	5a46816f5144c9d4	What is the annual contract value for Pune Bus Lines?
+LOCAL	true	39c99265dbb475fb	fe90aeb014bcdcab	When does the contract with Suvarna Security end?
+FACT	true	bff8de99cc1a848d	841cf8b086261462	What is the bed capacity of Block B?
+LOCAL	true	145f3dec34568ff2	56d628a59c276db4	Who is the warden of Block C?
+FACT	false	6e47caa3652de7d6	e84e0cace680d009	What is the annual tuition fee for a General category student?
+FACT	false	6e47caa3652de7d6	65ee94d8cf0f0161	What is the annual tuition fee for a ST category student?
+FACT	false	8c9f05f5cda15670	86fbccb30195888f	What is the minimum attendance requirement?
+FACT	true	926d5bd2b48fb04c	f8d33650f029042e	How many credits does the final-year project carry?
+FACT	true	51f7d0170fda98b1	9db7d2900afabe7c	What is the fee for revaluation of a subject?
+FACT	false	3e744094b4ce4dd8	8e8aa5fd2bf4de34	What minimum CGPA is required for the award of the degree?
+FACT	false	c1eec0549b54b365	2d82a5978cf8a7c4	How many titles does the library hold?
+FACT	true	2409d981e2873509	73d87f3474b0f90b	How many journals does the library subscribe to?
+FACT	false	6a40d732ec69facf	e22f1dfdabd21e8b	What is the overdue fine per day in the library?
+TABULAR	false	39d9edaf29d9b0bf	f18053e12f29dc39	How many books may a student borrow at one time?
+FACT	true	f5b4942a6f82205f	cbf005e92cab4603	What are the library's weekday opening hours?
+FACT	true	679b0a31b2067208	5fe36ee740b7cd39	How many seats does the library have?
+LOCAL	false	a981f809ff851271	37e9785909185457	What CGPA is needed to register with the placement cell?
+FACT	true	7769e058b4529771	14fda4005eea00b2	How long is the compulsory industrial internship?
+FACT	true	97e3455d82f0d820	acfc3f9cfad94b52	How many companies visited the campus in 2024-25?
+FACT	true	f3a376560edbca4c	e678c75a707ede98	How many offers were made in 2024-25?
+FACT	true	cd3397e4871e2c8a	db2e6e5135851c21	What was the highest package recorded in 2024-25?
+FACT	false	f1ec8c6bcb3dcef6	58fa34521f642b04	What is the annual value of the Gujar Merit Scholarship?
+FACT	true	71ba39ce57d6fc7f	c52a24c33aa97091	How many students received the Gujar Merit Scholarship in 2024-25?
+FACT	true	a3e03344edf4f050	6787ee157e51f37c	What is the annual value of the Rural Excellence Grant?
+FACT	true	77d634bf6dda2c1c	b31a763fa9eb3e98	How many students received the Rural Excellence Grant in 2024-25?
+FACT	false	94a2275a7d45e6a2	af68c4a0233d5df4	What is the annual value of the Women in Engineering Award?
+FACT	true	5115b1241ec3f32c	5a97b55eff2f6ffb	How many students received the Women in Engineering Award in 2024-25?
+FACT	true	8f9635421b3cde90	ee84c8c5201a8aa2	What is the annual value of the Sports Achievement Grant?
+FACT	true	505c4ddb1aae128e	9c156c7b2715b012	How many students received the Sports Achievement Grant in 2024-25?
+LOCAL	false	a3e25b8a4fe41613	841c7dba1d4ae2c4	Who chairs the Internal Complaints Committee?
+FACT	true	eac41c36e43f9a76	3bf866d4dbffad38	How many members does the Internal Complaints Committee have?
+FACT	false	af00c979ac9b0fbd	0d31fb4c303a1455	Who chairs the Anti-Ragging Committee?
+FACT	true	8588935009f7bf34	f503499a58c12e3c	How many members does the Anti-Ragging Committee have?
+FACT	true	b7f32a2673b5eb61	adc2a27b10a3ed74	Who chairs the Academic Council?
+FACT	true	8e0f566085f21e74	37e47dfc85b27b4e	How many members does the Academic Council have?
+LOCAL	false	a3e25b8a4fe41613	cab2e9d3e955aa5f	Who chairs the Grievance Redressal Cell?
+FACT	true	980a5cddc12e6c2b	5cd9caf03d016c3f	How many members does the Grievance Redressal Cell have?
+FACT	false	a3e25b8a4fe41613	b905ae51dbdda5f4	Who chairs the Library Advisory Committee?
+FACT	true	92d9e92ce61fe7c0	8ee8fc462a8db620	How many members does the Library Advisory Committee have?
+LOCAL	true	ee686aab8ffc4ed3	b7499598ab01a3a4	Who chairs the Research Advisory Board?
+FACT	true	8b6a7cbd3959e2ec	5b87dd5899f80b9f	How many members does the Research Advisory Board have?
+FACT	true	74faa09d27d400c7	c9cb20f3de178778	Who is the principal investigator of the project "Edge Inference for Precision Agriculture"?
+FACT	true	18df215053efefe2	734d0c15b720a174	What is the sanctioned amount for the project "Edge Inference for Precision Agriculture"?
+FACT	false	7e50b16b0833dca1	caa99131dbc1cd03	Who is the principal investigator of the project "Seismic Retrofitting of Heritage Structures"?
+FACT	false	7e50b16b0833dca1	8d46d775efc0b829	What is the sanctioned amount for the project "Seismic Retrofitting of Heritage Structures"?
+LOCAL	true	bc596c78f86c9c6f	e0539efc6c271136	Who is the principal investigator of the project "Additive Manufacturing of Turbine Blades"?
+FACT	true	864f815e8f2241a6	6d31900ac930f764	What is the sanctioned amount for the project "Additive Manufacturing of Turbine Blades"?
+FACT	true	e4ed7ad948b141d7	5d7908599f1272ee	Who is the principal investigator of the project "Low-Power VLSI for Wearable Sensors"?
+FACT	true	4d4029a6822f3b6e	a893128c388c00e2	What is the sanctioned amount for the project "Low-Power VLSI for Wearable Sensors"?
+LOCAL	false	5771d2925f5ed51a	fec5c41b92b06084	When is convocation held?
+FACT	false	de462b8c1ebd3eaa	b18c44335ce570d1	When does the odd semester begin?
+FACT	false	ec9451b8c4f2c292	9a9620fd07193329	What is the fee payment deadline?
+LOCAL	false	926371685e3701f4	0a6375b9437c4de9	Who is the Director of the Institute?
+LOCAL	false	926371685e3701f4	7aaccbb0d754f81e	Which university is the Institute affiliated to?
+LOCAL	true	0b24b25f1cf0f867	245f490b34e0726c	In which year was the Institute established?
+LOCAL	true	fd0894b7807940b7	18dbd991acccfd0a	Which department has the best placement rate and which has the worst?
+FACT	true	6fdb3370f73206a8	3a0c8f6d2e768f48	Which department records the highest average package?
+TABULAR	false	00e7bb87bd813949	486cbb7961dcfb6f	Which department has the lowest pass percentage?
+TABULAR	false	00e7bb87bd813949	816e674e36194133	How many departments have a pass percentage above 90?
+TABULAR	false	00e7bb87bd813949	d736bf7bc1fa9b8c	Do departments with higher pass rates also place better?
+LOCAL	true	5063de7b1e2f570b	ce57b6f5c5510442	Which is the oldest department and which is the newest?
+LOCAL	false	692ee39599434911	2aca109b626d0c48	Which department has the largest sanctioned faculty?
+FACT	false	87a3de16018a56e3	e266dca99f45c024	What is the total annual intake across all departments?
+FACT	true	4273d992fe7af0db	6cbc8effa02ebab5	How many faculty positions are sanctioned across the Institute?
+LOCAL	false	ad7f233f9345d9d1	050b41a558df2a63	Which vendor holds the largest annual contract?
+FACT	false	663fe02472f910de	b37f155592eb06f1	What is the total annual value of all recurring vendor contracts?
+LOCAL	false	05b50ecb23058271	0b581b594e8ce3fd	Which vendors have a relationship with the Institute beyond supplying a service?
+FACT	true	765514add18aa566	24d77e823ee207f3	How many vendor contracts expire in 2026?
+LOCAL	true	66154a919603647b	de55f541b508da9b	Which funding agency has supported the most laboratories?
+FACT	false	da4b879569fb110d	81e8d38f74a46419	What is the combined grant value of all laboratories?
+FACT	true	e1978ae897387142	771e904d16aa8967	Which laboratory received the largest grant?
+FACT	true	0cf78c86985ca368	ff0932c5b34b11b8	How many laboratories does the Computer Science and Engineering department own?
+FACT	false	6e47caa3652de7d6	cfcd6d2f64e7548b	What does a General category student pay in the first year, excluding hostel?
+FACT	false	6e47caa3652de7d6	09c5ae8a71199675	How much less does an SC category student pay in tuition than a General student?
+FACT	true	d3aae27f70f35a80	cd3732f5252a609f	Compare the first-year cost for a General category hosteller and a day scholar.
+FACT	true	8598bf6cb3413cba	2a6edc3428c62a31	What is the total hostel capacity of the Institute?
+FACT	true	56dc5ac75f83840a	0e3fd15458e6a3c2	How many hostel beds are available to female students?
+FACT	true	d40ead9ce56a74b5	1b9416e00f766dc9	What was the total scholarship outlay in 2024-25?
+GLOBAL	false	3e744094b4ce4dd8	620bdce6b6c06390	Which scholarship reached the most students?
+FACT	false	cce04356455a54e5	5d73a63f9c601ace	Which committee meets most often?
+FACT	true	017e5814a9d708c0	31a847ae44250c53	How many committees are chaired by heads of department?
+FACT	false	663fe02472f910de	b951f603f1527f26	What is the total sanctioned value of the sponsored research portfolio?
+LOCAL	false	3fd13d2768e6dc7f	227c8c1c4dc09f10	Which agency funds more than one sponsored project?
+GLOBAL	false	f537d625e1bdb8a2	55f2e7a67d5e0278	Which sponsored project has the largest budget and who leads it?
+GLOBAL	false	8b557a8709848166	0d7afe1b449b6161	How does the Institute protect student personal data?
+TABULAR	false	0ec828af4af0254c	aa861267de5651b3	Summarise how a student complaint is escalated.
+GLOBAL	false	a981f809ff851271	3e348aaa841bb0f8	What are the main themes of the Institute's policy documents?
+FACT	true	e986f013fed8fe5c	085289fbef0e4741	How many laboratories were funded by AICTE MODROB, and which departments own them?
+FACT	true	90ada6145ccc229f	4ce40702439a73dd	How many laboratories were funded by DST FIST, and which departments own them?
+FACT	true	a8b73116b672ffb1	cb46b36e132f3cd5	How many laboratories were funded by Institute funds, and which departments own them?
+FACT	true	700d5329dca16ab5	07bdffb57cd9551e	How many laboratories were funded by TEQIP III, and which departments own them?
+FACT	true	c29662cfedb060c7	c3a64d40d708b1d4	How many laboratories did Godavari Engineering Works equip?
+FACT	true	9387537a0a3dcaf9	618f774a00fa027b	How many laboratories did Konkan Instruments equip?
+FACT	true	a7a0ae8fdc8c0508	b48f5e49c2694d63	How many laboratories did Nashik Netcom equip?
+FACT	true	7fbe64e5eedf7bcd	fc80de002e1f7604	How many laboratories did Trivendra Systems equip?
+LOCAL	false	b0f5d9efdfbd519e	98cf25f70454fe8a	Which departments have no laboratory listed in the infrastructure register?
+FACT	false	6e47caa3652de7d6	7094cc1ca76c1e05	Which departments established before 1995 place more than 65% of their students?
+LOCAL	false	a3e25b8a4fe41613	d6c2eb6b097c4383	Which heads of department also chair a committee?
+FACT	false	8c871efae3501fb7	0ec8aae4e965541f	Which department has the most faculty per admitted student?
+LOCAL	true	3cfdbb89382514b2	df3aa457e5372cda	Which laboratories were commissioned in 2018 or later?
+LOCAL	true	3cfdbb89382514b2	c13f025a2f055315	Among departments owning a laboratory commissioned since 2018, which places best?
+FACT	true	3e4088e7404043e3	a4145126f1fc51bf	How do the concession categories compare on tuition?
+FACT	false	6e47caa3652de7d6	2627d3a5f13ac42f	Which categories pay a reduced development fee?
+FACT	true	a7b8d715a7eceb3d	53d2b154e22fa1f7	How many students in total received an Institute scholarship in 2024-25?
+GLOBAL	false	2336abc09ecff389	03141d37363b7e7a	Which scholarships are means-tested rather than merit-based?
+LOCAL	false	cf7b0c6a470cf474	a7a0fb7404222caf	Which wardens are also heads of department?
+FACT	true	6d9a040b7cc90e90	f99b3b65697f43a0	How does male and female hostel capacity compare?
+FACT	false	3fd13d2768e6dc7f	7bd14f2f631cff33	Which sponsored projects run for three years or more?
+FACT	false	178c55a8272353fa	704aaeb783c44da2	What overheads does the Institute retain on sponsored research?
+GLOBAL	false	a981f809ff851271	c6b6320e6a8c49f9	What must a student do to be both placement-eligible and promoted?
+LOCAL	true	e92593bcff605c31	9ff55cb7ea376f47	Which authority appears in the most policies, and in what capacity?
+FACT	false	54e51b8099f995e8	1dcd472e188e35db	What deadlines does a first-year student face in their first semester?
+LOCAL	false	1aa1e19f0470b37a	22c738240135897c	Who heads the department that operates the High Performance Computing Laboratory?
+FACT	true	ea3560dc1b0e9388	d56d9aeac925fca8	How many faculty are sanctioned in the department that runs the High Performance Computing Laboratory?
+FACT	false	d30d28c8814c7580	5ec156cf273db3ac	What is the placement percentage of the department that owns the High Performance Computing Laboratory?
+LOCAL	false	69160f7c38e2624d	73372d96cbc340d2	Who heads the department that operates the Cyber Security Laboratory?
+FACT	true	8d5ea2bd53c29ef5	7e5655d71327d5fb	How many faculty are sanctioned in the department that runs the Cyber Security Laboratory?
+LOCAL	false	b0f5d9efdfbd519e	890e93b09599f8ef	What is the placement percentage of the department that owns the Cyber Security Laboratory?
+LOCAL	false	cf7b0c6a470cf474	76873e237e753a7d	Who heads the department that operates the Data Analytics Studio?
+FACT	true	c39c9eedb25118e3	f91b65e78da96ad9	How many faculty are sanctioned in the department that runs the Data Analytics Studio?
+FACT	false	17573cd6534bffbb	16ca810667ea8dce	What is the placement percentage of the department that owns the Data Analytics Studio?
+LOCAL	false	cf7b0c6a470cf474	014953334190a505	Who heads the department that operates the Advanced Manufacturing Laboratory?
+FACT	true	0e7e34bc378a4d7f	9ad9596b1cad3558	How many faculty are sanctioned in the department that runs the Advanced Manufacturing Laboratory?
+LOCAL	false	d30d28c8814c7580	b11fd0432fa93ba9	What is the placement percentage of the department that owns the Advanced Manufacturing Laboratory?
+LOCAL	false	69160f7c38e2624d	99239f339231d13f	Who heads the department that operates the Thermal Engineering Laboratory?
+FACT	true	5aaab7feacbf3eb3	25c4f88bb84ccdfc	How many faculty are sanctioned in the department that runs the Thermal Engineering Laboratory?
+LOCAL	false	1aa1e19f0470b37a	516811c575a884b3	What is the placement percentage of the department that owns the Thermal Engineering Laboratory?
+LOCAL	false	cf7b0c6a470cf474	53d39a4ccf26cf37	Who heads the department that operates the VLSI Design Laboratory?
+FACT	true	a0302c2ce377f7c5	34361a136ea9c9d9	How many faculty are sanctioned in the department that runs the VLSI Design Laboratory?
+FACT	false	d30d28c8814c7580	c7c673a6a8fd40e1	What is the placement percentage of the department that owns the VLSI Design Laboratory?
+LOCAL	false	69160f7c38e2624d	c04e3090249aa4d5	Who heads the department that operates the Structural Testing Laboratory?
+FACT	true	37d3e60eb8c028ab	9445956bd15c1b18	How many faculty are sanctioned in the department that runs the Structural Testing Laboratory?
+FACT	false	d30d28c8814c7580	0e1731fea06c586d	What is the placement percentage of the department that owns the Structural Testing Laboratory?
+LOCAL	false	b0f5d9efdfbd519e	c4d8365556ff693c	Who heads the department that operates the Power Systems Laboratory?
+FACT	true	e67e32043cf6407c	359da4946875375c	How many faculty are sanctioned in the department that runs the Power Systems Laboratory?
+LOCAL	false	e0d2e3a512631c59	f5cb66a181972c46	What is the placement percentage of the department that owns the Power Systems Laboratory?
+LOCAL	false	69160f7c38e2624d	c8dd361b8b37cc7b	Who heads the department that operates the Process Control Laboratory?
+FACT	true	ef656ac6e220155f	207cb4548af2e367	How many faculty are sanctioned in the department that runs the Process Control Laboratory?
+LOCAL	false	d30d28c8814c7580	76011e9c8a6f8af0	What is the placement percentage of the department that owns the Process Control Laboratory?
+LOCAL	false	b0f5d9efdfbd519e	166d81a0d43503b4	Who heads the department that operates the Network Systems Laboratory?
+FACT	true	8d5ea2bd53c29ef5	e053678603676e40	How many faculty are sanctioned in the department that runs the Network Systems Laboratory?
+FACT	false	b0f5d9efdfbd519e	417680aa4265a2de	What is the placement percentage of the department that owns the Network Systems Laboratory?
+LOCAL	false	69160f7c38e2624d	2ff97373b8015830	The warden of Block A heads which department?
+TABULAR	false	2b02d6ed5286c958	4c453e10937b84c6	What is the pass percentage of the department headed by the warden of Block A?
+LOCAL	false	69160f7c38e2624d	8b4718f798414e55	The warden of Block C heads which department?
+TABULAR	false	2b02d6ed5286c958	4c453e10937b84c6	What is the pass percentage of the department headed by the warden of Block C?
+LOCAL	false	69160f7c38e2624d	28b5df118ab51a62	The warden of Block D heads which department?
+TABULAR	false	2b02d6ed5286c958	4c453e10937b84c6	What is the pass percentage of the department headed by the warden of Block D?
+LOCAL	false	a3e25b8a4fe41613	5bab24a8fecc4bbd	Which department is headed by the chair of the Internal Complaints Committee?
+LOCAL	false	af00c979ac9b0fbd	d4eafef2c5850e8c	Which department is headed by the chair of the Anti-Ragging Committee?
+LOCAL	false	a3e25b8a4fe41613	b24ffed6a8748baf	Which department is headed by the chair of the Grievance Redressal Cell?
+FACT	false	a3e25b8a4fe41613	609ce447b9652fb0	Which department is headed by the chair of the Library Advisory Committee?
+FACT	false	cf7b0c6a470cf474	40807e04b77bcb3e	Which department does the principal investigator of "Edge Inference for Precision Agriculture" head?
+FACT	false	8c871efae3501fb7	c14394aa3d8c4750	How many students does the department of the "Edge Inference for Precision Agriculture" investigator admit?
+LOCAL	false	cf7b0c6a470cf474	32d9fb96fc382f16	Which department does the principal investigator of "Seismic Retrofitting of Heritage Structures" head?
+FACT	false	8c871efae3501fb7	84653ffdea42043c	How many students does the department of the "Seismic Retrofitting of Heritage Structures" investigator admit?
+LOCAL	false	cf7b0c6a470cf474	e5aa897514d95d68	Which department does the principal investigator of "Additive Manufacturing of Turbine Blades" head?
+FACT	false	8c871efae3501fb7	8b847e819823f539	How many students does the department of the "Additive Manufacturing of Turbine Blades" investigator admit?
+LOCAL	false	cf7b0c6a470cf474	4ade3c161c6d1c77	Which department does the principal investigator of "Low-Power VLSI for Wearable Sensors" head?
+FACT	false	8c871efae3501fb7	a388992f5c05a9a5	How many students does the department of the "Low-Power VLSI for Wearable Sensors" investigator admit?
+LOCAL	false	67fdb70ac912490f	0de0739ca38c5b0b	Which vendor maintains the hostels, and who is the warden of Block C?
+LOCAL	true	761ba387dfdd7cc6	4f4959a500401948	Who is the custodian of the laboratory with the largest grant?
+FACT	false	a3e25b8a4fe41613	9253734f29049179	The custodian of the High Performance Computing Laboratory chairs which committee?
+LOCAL	false	be03f47736610fae	6cad6d1e62982ff1	Which department owns the laboratory whose custodian is Shri Ganesh Tarate, and who heads it?
+LOCAL	false	cf7b0c6a470cf474	828a1b24c2e0d8cc	Who supplied equipment to the laboratory owned by the department Dr. Farhan Shaikh heads?
+LOCAL	false	1f91496002a625b2	74133dffb5476cb6	Which company is both a supplier and a campus recruiter, and which lab did it equip?
+FACT	false	6e47caa3652de7d6	7d47524922551707	What is the PhD tuition fee?
+FACT	true	f155a67f2c8c3b0e	bde3ae92f9fb50e3	How many students are enrolled in the M.Tech programme?
+FACT	true	3bec3492192cde5d	3c3c258fe3361838	What is the mess menu for Wednesday?
+FACT	false	926371685e3701f4	d87bb220d5c50fd2	Which IIT is the Institute affiliated with?
+TABULAR	false	00e7bb87bd813949	486cbb7961dcfb6f	What is the pass percentage of the Department of Aerospace Engineering?
+FACT	false	f4073fa7dd91d71f	45206261c462eb96	Who is the Dean of Student Affairs?
+FACT	true	94a88c959741a6b6	324c34d5673db209	How many patents were granted to the Institute in 2023-24?
+FACT	true	a145055f2d46c1a2	7c7da751695b3c36	What is the salary of the Registrar?
+LOCAL	true	56dc5ac75f83840a	010514a858c22783	Which hostel block has air conditioning?
+FACT	true	0e8511b56df6a053	00dde05f54dfe509	What is the Institute's NIRF ranking?
+FACT	true	18f1a6f329a325bd	8f44af5818a9b33a	How many buses does Pune Bus Lines operate on each route?
+TABULAR	false	797af2524557696a	726d1896f3e3d22a	What is the CGPA of the topper in Civil Engineering?
+FACT	true	c60aea2387065868	b09316762547e776	When will the new library building open?
+FACT	true	34213a285686450d	38e3f50881792459	What is the annual electricity bill of the campus?
+FACT	false	8d63393813bd455d	ac9e1cd17e8cf8d0	Which company recruited the most students from Chemical Engineering?
+FACT	true	5c284f0ca4e5eb79	a6cec64d67e2e7d2	What is the fee for the Data Analytics Studio certification course?
+TABULAR	false	39d9edaf29d9b0bf	f18053e12f29dc39	How many international students are enrolled?
+FACT	false	ef7d6f07e0648604	f6a5526411845db3	What is the retirement age for faculty?
+LOCAL	true	e81f27fc780e2344	4600c12c387fac24	Who was the Director before Dr. Nandini Apte?
+FACT	false	c129476b95d16aca	d4706902fdb50cb6	What is the hostel fee for a single-occupancy room?
+FACT	true	f68259312aaa0977	910a3cbc070c2f8c	How many credits are required to be awarded a B.Tech degree?
+FACT	true	5ed9cca76953142a	36d5e6eab03c376d	What is the maximum number of credits a student may register for in a regular semester?
+TABULAR	false	7dcabc0612fa1c1a	66389524ff48cd09	Which grades count as failing?
+FACT	false	99b6886aa52e0609	31346b5784ea49b3	Does an AB grade mean the student failed?
+FACT	false	8c9f05f5cda15670	0f017647d687dde4	What is the minimum attendance percentage needed to sit the end-semester exam?
+FACT	false	6a11250a09f94276	7d38379a74174292	If a student's attendance is 68 percent, what can they do?
+FACT	false	3e744094b4ce4dd8	a0727d2a5bf3ab35	At what CGPA is a student put on academic probation?
+FACT	true	dd12456ce98d2947	e34211004b47decd	How much does it cost to get an answer script re-checked?
+FACT	true	4e282d54a52bcd8a	b798ce48d2d15d10	When is the revaluation fee refunded?
+FACT	true	c064fcc9af8f1718	89f727aa6427204c	What CGPA earns a degree with Distinction?
+FACT	true	d57e39d921d6977e	d97054ba1645f170	Who is disqualified from getting a Distinction?
+FACT	false	6e47caa3652de7d6	d886efd12a7641fd	What is the annual tuition for an OBC student?
+FACT	false	6e47caa3652de7d6	f13444b3d7f50c90	What do NRI students pay in tuition per year?
+FACT	false	0788bf5870617730	26dd5ee957e39870	What happens if I pay my fee instalment late?
+FACT	true	10ba79f848bbd556	0d9b0a29779c070d	Which fee is never refunded?
+FACT	true	4c2875e81ed69005	f8f7083428da7692	How long does it take to get the caution deposit back?
+FACT	false	c129476b95d16aca	2ee4cebc0ccd7c4c	What is the yearly hostel charge for a two-seater room?
+FACT	false	66c81ad1dc773ea7	89df2443bad3ef42	If I withdraw 30 days after classes start, how much tuition do I get back?
+FACT	true	7709a4688e837525	f21cb8dfb419c2f3	What is the cash payment limit for fees?
+FACT	true	ee8cd37e97125ad5	bcb3a1e4b37554d3	Is there an extra charge for paying by credit card?
+LOCAL	false	1aa1e19f0470b37a	c3d4da369f56878d	Who runs the Computer Science department?
+FACT	true	364cdc3b09048d8b	6882efd54b8397ac	How many academic departments does the Institute have?
+FACT	false	f15172779834d0e5	3fe30baaccf0d819	When was the AI and Data Science department founded?
+FACT	true	5dcb5b9a283a85c5	e0c0de73d6ba7f68	How many teaching hours per week is a Professor expected to do?
+FACT	true	a1a35d7d0e6c2939	a34d2d1d937b92a4	How many papers must an Associate Professor publish each year?
+FACT	false	142b27e0bb5ede82	69db9131e417f7bd	How are conference papers counted towards the publication requirement?
+FACT	true	ecd8ef118ce22063	d2d5babf98717df6	What is the largest internal seed grant available?
+FACT	true	e0caae6beca269bd	28eefe8469d5e48e	How often can a faculty member take sabbatical?
+FACT	false	883ca19e415235c0	686b2943f6bd318b	What CGPA do I need to sit for campus placements?
+FACT	true	3133e5d2edd06b25	3e60c84d4e4751c2	How many backlogs disqualify me from placement?
+FACT	false	51605fbd6bcd202e	922855d3816f7439	Can I sit for more companies after accepting an offer?
+FACT	true	3c06327bb23bcb7a	cc6eda3a77cafdb1	What was the highest package in Computer Science in 2024-25?
+FACT	true	346bba113978eb17	429eb44e640f06c4	What was the overall placement rate in 2024-25?
+LOCAL	true	0a741a627e8be753	428d222ae4b2bcc3	Which company gave the most job offers?
+FACT	true	9ecccea95d08525e	d5a6e2d9bdc1cd79	How long must the summer internship be?
+TABULAR	false	39d9edaf29d9b0bf	f18053e12f29dc39	How many beds are there for female students?
+FACT	false	22f748e6514e96af	432ad44e13019ba0	What time does the hostel gate shut on a Tuesday?
+FACT	true	28053e5f04f48250	00f84f0454aef076	What is the penalty for keeping an induction plate in my room?
+FACT	true	1d13c11515574569	b94e46c00093cddc	How many books can an undergraduate borrow?
+FACT	false	6a40d732ec69facf	ba0f11ec4bd24496	What is the daily late fee for an overdue library book?
+FACT	true	d4cb917985b2b1e1	16720821cc5f521f	What happens if I lose a library book?
+FACT	false	c1eec0549b54b365	787ecbfe9c15f9f8	How many print volumes does the library hold?
+FACT	false	e1a6a757b92b36ff	9bede4cb8c381d29	What CGPA must I keep to retain the Institute Merit Scholarship?
+FACT	false	da4b879569fb110d	046bfe91ba5898fb	What is the family income ceiling for means-cum-merit assistance?
+FACT	false	6a11250a09f94276	306043aca66e810b	How much is the cash award for representing the country in sport?
+FACT	false	57ff63b32bcedc57	daad1465fbb5f356	What is the hourly rate under Earn While You Learn?
+FACT	true	1479e2c1eb7bad32	5f5820bb7bc8933c	What marks split is used for a theory course?
+FACT	false	a0ad626bfe270b1b	50b749644b89887d	Can I enter the exam hall 40 minutes late?
+FACT	false	72e167c9d7af5394	ab94df92f705610a	What is the punishment for being caught with a mobile phone in an exam?
+FACT	true	02146e3006c11c22	b8b7d5aca4b7f02d	What penalty applies to a repeat malpractice offender?
+FACT	true	28df0bfefab95e7f	3be64824d92ce843	How big is the campus?
+FACT	true	5a76815861e76acb	f3ee6e776ded8fff	How much of the daytime load does solar cover?
+FACT	false	ad7f233f9345d9d1	464c0dd356263414	Who holds the campus Wi-Fi maintenance contract?
+FACT	true	bcc66a98aff7635d	6321cd5555e47f61	What approval is needed to buy something worth Rs. 8 lakh?
+LOCAL	true	eac41c36e43f9a76	d199f81c68935194	How long must a grievance take to be resolved?
+FACT	true	78c3302bdb0a33d7	f0064ff85eb7fcec	What is the maximum mentor to student ratio?
+FACT	false	acf667bdc958d09e	26b4eeae4df3dd1b	How long are student academic records kept?
+FACT	true	59d87d7ba32fe1f0	e717bcbfd161cd31	What was total enrolment in 2024-25?
+FACT	true	76bd26420ae23875	23014603810c0b31	What was the faculty vacancy rate?
+FACT	true	d17f6df0923b89c8	516dd7f0e4ebe405	How many papers were published and how many were Scopus indexed?
+FACT	true	b0c3108774de1488	8e6d71b0f9bbecd1	What was the surplus for the year and where did it go?
+FACT	true	6f6e7580453556e6	3184390b278d02d3	How long must passwords be?
+FACT	false	b1afe2edfbb4d231	d59e1497a8c9dda6	Can I put student records into ChatGPT?
+FACT	false	47cc2bae6309831d	49e3b38ac7c0a6fe	How quickly must a security incident be reported?
+FACT	true	9d7097c8bcddff35	a9678ca4573eac16	How long are network flow logs kept?
+FACT	false	d30d28c8814c7580	935398f8d8dcca53	Which department performs best overall across academics and placement, and which performs worst?
+LOCAL	false	d30d28c8814c7580	722620f0823f0676	Is there a relationship between a department's academic results and its placement outcomes?
+TABULAR	false	0ec828af4af0254c	aa861267de5651b3	Summarise the Institute's main organisational risks.
+LOCAL	false	05b50ecb23058271	45c59f81594fe4b9	Which vendors have a relationship with the Institute beyond supplying services?
+FACT	false	663fe02472f910de	614010289fb11c3e	What is the total annual value of recurring vendor contracts?
+FACT	false	ef98a69f7a6682a7	15c810d6770eb16c	Compare the total first-year cost for a General category student living in a two-seater hostel room versus a day scholar.
+GLOBAL	false	a981f809ff851271	939e04f7c771dead	How does the Institute protect student personal data across its policies?
+LOCAL	true	b479931fc45b6f2d	5fad367dc9d2d6ca	Who reports to the Director?
+FACT	false	50d267d551a5689e	9f4cae248e2b3fef	What are all the ways a student can lose money through penalties in one year?
+LOCAL	false	a981f809ff851271	1f45ba016cefc2b2	Which people hold more than one role in the Institute?
+TABULAR	false	0ec828af4af0254c	aa861267de5651b3	What is the Institute's overall financial health?
+LOCAL	true	5d15af3ee8bb9128	ee1aebd547a55899	Compare the disciplinary escalation paths for ragging versus exam malpractice.
+LOCAL	false	a3e25b8a4fe41613	ce58c3f4370e2e9e	Which committees exist and who chairs each?
+FACT	false	773c7e23ed491b65	894629ea372cdb64	What total research funding did the Institute handle in 2024-25?
+FACT	true	5063de7b1e2f570b	739b7b8816222b33	Which departments are the oldest and which is newest?
+FACT	false	089fd826bc31ec3b	0db9656e745314a8	What obligations does a faculty member have in a year?
+FACT	false	f5ec298e4c1722fc	bb1fae59222da1ed	How is a high-value IT purchase approved end to end?
+LOCAL	true	6c8cfb776579d898	3b2db67785522c83	What are the total hostel beds and how does that compare with enrolment?
+GLOBAL	true	3b3896eb87af626c	df4e8fb04f12bf57	Which scholarships can and cannot be combined?
+TABULAR	false	0ec828af4af0254c	aa861267de5651b3	Summarise every deadline a student faces in an academic year.
+FACT	true	48b8568aabeb93c0	ab71e427d1136bf9	What is the Institute's sustainability position?
+FACT	true	6b324832bff4dbe1	1c1a064b7d972b3b	If the AI & Data Science department were fully staffed, how many faculty would the Institute have sanctioned, and what is the current gap?
+LOCAL	false	3b5b65d18100ec29	344f902bcc50f110	Who is the Chief Warden and what department does he head?
+LOCAL	false	089fd826bc31ec3b	b242382ebcdf3095	Which laboratory did the largest campus recruiter supply equipment for?
+LOCAL	true	1ccff3700d812691	f6b7505bc0848936	Who administers the grant that funded the HPC Laboratory?
+LOCAL	false	47cc2bae6309831d	7a5fefeef9ac2763	The Chief Warden is in charge of which laboratory?
+LOCAL	false	b06489e23b2f38bc	535d9b246115e15f	Who does the Estate Officer report to, and what else does that person control?
+LOCAL	false	67fdb70ac912490f	e5abcb9ace9a5cd7	Which vendor maintains the hostels, and who is the Chief Warden of those hostels?
+LOCAL	false	a3e25b8a4fe41613	b739f280654889b7	Who chairs the Internal Complaints Committee and what other role does she hold?
+LOCAL	false	091f3c4da4fb5e16	015b2fb57cbd8851	The person who coordinates scholarships heads which department?
+LOCAL	true	eac41c36e43f9a76	c48a4422c78a4bf4	Who is the nodal officer for grievances and what else do they coordinate?
+FACT	true	588d5264227b27ff	7b92510b06577ae5	The custodian of the IT policy heads how many departments?
+LOCAL	false	5c9f40db6832043d	e6e8147bbeb1d549	Who does the Training and Placement Officer report to, and what committee does that person chair?
+LOCAL	false	cf7b0c6a470cf474	7677aae42e2cef7a	Which department does the head of the Structural Testing Laboratory lead?
+LOCAL	false	67fdb70ac912490f	07530bfe6dd37070	The vendor running the mess has a contract expiring when, and who is Chief Warden overseeing the mess?
+LOCAL	false	d0ddc004d34d38ff	4cd8b09abbfc1e92	Who approves a sabbatical, and on whose recommendation?
+LOCAL	false	b0f5d9efdfbd519e	b136261230b96b82	The Embedded Systems Laboratory head leads which department, and what patent came from it?
+LOCAL	false	a3e25b8a4fe41613	ee359efa082fd7ef	An appeal against a grievance decision goes to whom, and what committee does that person chair?
+TABULAR	false	7f2174e995644399	8cc4ea61e86577a1	Which company both maintains the network and recruits students, and how many offers did it make?
+FACT	false	6996110f34a5b802	48ce822ef7cdc0bd	The Controller of Examinations issues which two documents in this corpus?
+LOCAL	false	49fb7deb72f5d3ef	13cf30304b0c2fc4	Who owns the academic regulations document and what is their reporting line?
+LOCAL	false	d30d28c8814c7580	2a84ee2d558c4b12	The department with the lowest placement rate is headed by whom, and which lab does it own?
+FACT	true	36a50b7fc24567ef	c1fb631b5404fe69	How many students are enrolled in the Department of Biotechnology?
+FACT	true	d8caade9c9f5ae0d	9a9b440461063e8b	What was the placement percentage in 2019-20?
+FACT	false	51c31645d36165b4	89ce8d80c3f18e60	Who is the Vice Chancellor?
+TABULAR	false	00c4557255e7f63a	03927b782350f885	What is the CGPA of student roll number 23067571263053?
+FACT	true	b62ece1b5b190162	2e5a782f3f8264c7	How much did Konkan Facility Services charge in 2023-24?
+FACT	true	cc9826fb99f55c64	b79a0d44d67dd231	What is the salary of the Director?
+TABULAR	false	00e7bb87bd813949	486cbb7961dcfb6f	What is the pass percentage of the Department of Artificial Intelligence and Data Science?
+FACT	true	94a88c959741a6b6	d968a435def9d3b7	How many patents were granted in 2023-24?
+TABULAR	false	c2837a1ab661075f	09512deafe0fb986	What is the fail percentage?
+TABULAR	false	c2837a1ab661075f	d5b08967d2225a61	what percent of students failed
+TABULAR	false	c2837a1ab661075f	09512deafe0fb986	What is the failure rate?
+TABULAR	false	c2837a1ab661075f	6562219c9424f80b	How many students failed, as a percentage?
+TABULAR	false	c2837a1ab661075f	09512deafe0fb986	fail % overall
+TABULAR	false	c508ff8c85fe6b78	2bbcbf83ec4ced20	what percent of students passed
+TABULAR	false	c508ff8c85fe6b78	5321cf5036da2de6	What is the pass rate?
+TABULAR	false	c508ff8c85fe6b78	2bbcbf83ec4ced20	How many students passed, as a percentage?
+TABULAR	false	71f702ccd6880510	88c6b3cafcb9210c	How many students failed two or more subjects?
+TABULAR	false	71f702ccd6880510	88c6b3cafcb9210c	How many students failed 2 or more subjects?
+TABULAR	false	71f702ccd6880510	2b9f0544d6b1166e	Number of students with more than one backlog
+TABULAR	false	71f702ccd6880510	88c6b3cafcb9210c	how many students have multiple backlogs
+TABULAR	false	71f702ccd6880510	5386bccec0fcf0bd	count of students failing at least 2 subjects
+TABULAR	false	e8154aa177a25b67	88c6b3cafcb9210c	How many students failed three or more subjects?
+TABULAR	false	e8154aa177a25b67	799e1dac541bee82	students with more than two backlogs
+TABULAR	false	39d9edaf29d9b0bf	f18053e12f29dc39	How many students are there?
+TABULAR	false	39d9edaf29d9b0bf	c827e568343bc7d5	total number of students
+FACT	false	6a11250a09f94276	e4323c44b10058b7	What is the total student count?
+TABULAR	false	39d9edaf29d9b0bf	f18053e12f29dc39	how many students in total
+TABULAR	false	f1dcf4ab842a6fab	fe0b1015f0b65026	How many students scored above 8 SGPA?
+TABULAR	false	f1dcf4ab842a6fab	fe0b1015f0b65026	How many students have SGPA of at least 8?
+TABULAR	false	f1dcf4ab842a6fab	fe0b1015f0b65026	number of students with SGPA 8 or more
+FACT	false	6a11250a09f94276	ded793b704270d03	count students scoring 8 or higher SGPA
+FACT	false	ea5ce84f615878c0	600bcdedb59f3d89	what subject do students fail the most
+TABULAR	false	7dcabc0612fa1c1a	1aef219829f9e9d7	subject-wise failure count
+TABULAR	false	1e4476ccf24c4eae	3dc33ef0f39738e3	which paper has the highest number of failures
+TABULAR	false	797af2524557696a	726d1896f3e3d22a	Who is the topper?
+TABULAR	false	797af2524557696a	92667630ae7fe039	which student has the highest SGPA
+TABULAR	false	797af2524557696a	92667630ae7fe039	top student by SGPA
+FACT	true	c05d65f576af53c3	71a78b927105ccc0	who scored the highest
+FACT	true	e8dc0d2fd14e48e2	e12b2b1d41772b40	What is our NIRF ranking?
+FACT	true	8fda1cc2c627cc1a	025469fab2613a7d	where do we rank in NIRF
+FACT	true	99dbceffd9ace271	1885a4b8223622cb	What NIRF rank did the college get?
+FACT	true	98fb456f534fa857	1810b1e18891dde2	tell me the NIRF ranking of this institute
