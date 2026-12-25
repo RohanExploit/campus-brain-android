@@ -37,4 +37,4 @@ jobs:
         if: always()
         run: |
           tail -5 /tmp/emu.log
-          timeout 20 $ANDROID_HOME/platform-tools/adb logcat -d | grep -E "CampusBrain|AndroidRuntime|FATAL" | grep -v "Exempting" | head -60
+          timeout 20 $ANDROID_HOME/platform-tools/adb logcat -d | grep -E "CampusBrain|FATAL|E AndroidRuntime|ANR in|Force finishing|Killing .*campusbrain|has died" | grep -v "Exempting" | head -60

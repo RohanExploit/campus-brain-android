@@ -28,13 +28,20 @@ def click(**k):
 def shot(name):
     png = adb("exec-out", "screencap", "-p")
     print(f"SHOT {name} {base64.b64encode(png).decode()}")
+def launch(wait):
+    for i in range(4):
+        print("START", adb("shell", "am", "start", "-W", "-n", "com.campusbrain.app/.MainActivity", t=60).decode().replace("\n", " / "))
+        time.sleep(wait if i == 0 else 6)
+        top = adb("shell", "dumpsys activity activities | grep -E 'mResumedActivity|topResumed'").decode()
+        print("TOP", top.strip())
+        if "campusbrain" in top: return
 def texts(tag): print("TEXT", tag, "|", " || ".join(n["text"].replace("\n", " / ") for n in nodes() if n["text"]))
 def ask(q):
     click(rid="input"); adb("shell", "input", "text", q.replace(" ", "%s").replace("?", "")); time.sleep(1)
     click(rid="send"); time.sleep(8)
 print(adb("install", "-r", "android-app/app/build/outputs/apk/debug/app-debug.apk", t=150).decode())
-adb("shell", "wm", "size", "720x1520"); adb("shell", "wm", "density", "290"); time.sleep(3)
-adb("shell", "am", "start", "-W", "-n", "com.campusbrain.app/.MainActivity"); time.sleep(40)
+time.sleep(15); adb("shell", "wm", "size", "720x1520"); adb("shell", "wm", "density", "290"); time.sleep(3)
+launch(30)
 texts("first launch"); shot("01-first")
 click(text="Skip"); time.sleep(3); texts("college ask"); shot("02-college-ask")
 ask("what is the minimum attendance percentage"); texts("college answer"); shot("03-college-answer")
@@ -43,5 +50,5 @@ click(text="Jalvetra Pumps"); time.sleep(12); adb("shell", "input", "keyevent", 
 ask("which products are below the reorder level"); adb("shell", "input", "keyevent", "111"); time.sleep(1); texts("company table"); shot("06-company-table")
 ask("how many days of earned leave do I get"); adb("shell", "input", "keyevent", "111"); time.sleep(1); texts("company doc"); shot("07-company-doc")
 click(text="Documents"); time.sleep(3); texts("company docs"); shot("08-company-docs")
-adb("shell", "am", "force-stop", "com.campusbrain.app"); adb("shell", "am", "start", "-W", "-n", "com.campusbrain.app/.MainActivity"); time.sleep(20)
+adb("shell", "am", "force-stop", "com.campusbrain.app"); launch(15)
 texts("after restart"); click(rid="orgSwitch"); click(text="College"); time.sleep(8); texts("back to college"); shot("09-back")
