@@ -17,7 +17,9 @@ object PackChoice {
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY, null)
     )
 
+    /** Written before returning: an app closed a moment later has to open on the same organization. */
+    @android.annotation.SuppressLint("ApplySharedPref")
     fun remember(context: Context, pack: OrgPack) {
-        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(KEY, pack.id).apply()
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(KEY, pack.id).commit()
     }
 }
