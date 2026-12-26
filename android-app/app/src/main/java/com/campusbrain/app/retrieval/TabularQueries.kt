@@ -609,11 +609,440 @@ class TabularQueries(private val db: BrainDb) {
         )
     }
 
+    // --- questions read by ResultQuestion ---------------------------------
+
+    /**
+     * Subject names, from the syllabus tables among the college's documents,
+     * for the codes the results use. The results themselves hold only codes, so
+     * without this "how many failed in Theory of Computation" has no answer.
+     *
+     * One name can belong to two codes (Business Communication is an elective
+     * in both branches), so the value is a list.
+     */
+    val subjectNames: Map<String, List<String>> by lazy {
+        val used = db.conn.query("SELECT DISTINCT subject_code FROM student_subjects") { it.getText(0) }
+        val out = LinkedHashMap<String, MutableSet<String>>()
+        runCatching {
+            db.conn.query("SELECT content FROM chunks WHERE content LIKE '%| BT%'") { it.getText(0) }
+        }.getOrDefault(emptyList()).forEach { text ->
+            for (m in SYLLABUS_ROW.findAll(text)) {
+                val letters = m.groupValues[2].split('/').filter { it.isNotEmpty() }
+                val title = m.groupValues[3].replace("&amp;", "&").replace(Regex("""\(.*?\)"""), " ")
+                    .replace(Regex("""^\s*(?:Open )?Elective[-IVX]*:"""), " ")
+                val parts = if (letters.isEmpty()) listOf(title) else title.split(" / ")
+                if (letters.isNotEmpty() && parts.size != letters.size) continue
+                parts.forEachIndexed { i, part ->
+                    val code = m.groupValues[1] + (letters.getOrNull(i) ?: "")
+                    if (code !in used) return@forEachIndexed
+                    val name = part.lowercase().replace("&", " and ").replace(Regex("""[^a-z0-9 ]"""), " ")
+                        .replace(Regex("""\b(?:project) i\b"""), "project").trim().split(Regex("""\s+"""))
+                    if (name.size < 2) return@forEachIndexed
+                    out.getOrPut(name.joinToString(" ")) { sortedSetOf() } += code
+                    // "TOC", "HCI". Two letters are left out: too many of them are words.
+                    val initials = name.joinToString("") { it.take(1) }
+                    if (initials.length == 3 && "and" !in name) out.getOrPut(initials) { sortedSetOf() } += code
+                }
+            }
+        }
+        out.mapValues { it.value.toList() }
+    }
+
+    /** A named code as the results spell it: "BTHM505" is sat as BTHM505B. */
+    private fun codesLike(code: String): List<String> = db.conn.query(
+        "SELECT DISTINCT subject_code FROM student_subjects WHERE subject_code = ?1 " +
+            "OR (subject_code LIKE ?1 || '_' AND NOT EXISTS (SELECT 1 FROM student_subjects WHERE subject_code = ?1)) " +
+            "ORDER BY subject_code",
+        { it.bindText(1, code) },
+    ) { it.getText(0) }
+
+    private fun title(code: String): String {
+        val name = subjectNames.entries.filter { code in it.value }.maxByOrNull { it.key.length }?.key ?: return code
+        return "$code (" + name.split(' ').joinToString(" ") { w ->
+            if (w in setOf("and", "of", "in")) w else if (w == "dbms") "DBMS" else w.replaceFirstChar { it.uppercase() }
+        } + ")"
+    }
+
+    private fun codes(list: List<String>, join: String = " or ") = list.joinToString(join) { title(it) }
+    private fun inList(values: Collection<String>) = values.joinToString(",", "(", ")") { "'${it.replace("'", "")}'" }
+    private fun students(n: Long) = if (n == 1L) "1 student" else "$n students"
+    private fun failing(grades: List<String>) = grades.toSet() == Grades.FAIL_GRADES
+    private fun gradeText(g: List<String>) = if (g.size < 3) g.joinToString(" or ") else g.dropLast(1).joinToString(", ") + " or " + g.last()
+
+    /** Answers one question that [ResultQuestion] read in full. Every condition in it is applied. */
+    fun run(plan: ResultQuestion.Plan): TemplateResult {
+        val named = when (plan) {
+            is ResultQuestion.Plan.Count -> plan.who.subjects.flatMap { it.codes }
+            is ResultQuestion.Plan.Share -> plan.who.subjects.flatMap { it.codes }
+            is ResultQuestion.Plan.Figure -> plan.who.subjects.flatMap { it.codes }
+            is ResultQuestion.Plan.Entries -> plan.codes
+            is ResultQuestion.Plan.CommonGrade -> plan.codes
+            is ResultQuestion.Plan.Distribution -> plan.codes
+            is ResultQuestion.Plan.SubjectRank -> plan.codes
+            is ResultQuestion.Plan.Credits -> plan.codes
+            else -> emptyList()
+        }
+        val real = named.associateWith { codesLike(it) }
+        // A code nobody sat is not a subject with nobody failing.
+        real.entries.firstOrNull { it.value.isEmpty() }?.let {
+            return TemplateResult(
+                "The results tables hold no subject with the code ${it.key}, so there is no figure for it.",
+                "codesLike(${it.key})", "results_question",
+            )
+        }
+        fun List<String>.known() = flatMap { real.getValue(it) }.distinct()
+        fun ResultQuestion.Who.known() = copy(subjects = subjects.map { it.copy(codes = it.codes.known()) })
+        return when (plan) {
+            is ResultQuestion.Plan.Count -> countWho(plan.who.known(), plan.list)
+            is ResultQuestion.Plan.Share -> shareOf(plan.who.known(), plan.base)
+            is ResultQuestion.Plan.PassFail -> passFail()
+            is ResultQuestion.Plan.Figure -> figure(plan.stat, plan.column, plan.who.known())
+            is ResultQuestion.Plan.Entries -> gradeEntries(plan.grades, plan.codes.known())
+            is ResultQuestion.Plan.CommonGrade -> commonGrade(plan.most, plan.codes.known())
+            is ResultQuestion.Plan.Distribution -> distribution(plan.codes.known())
+            is ResultQuestion.Plan.SubjectRank -> subjectRank(plan.grades, plan.most, plan.codes.known())
+            is ResultQuestion.Plan.SubjectsWhere -> subjectsWhere(plan.grades, plan.times, plan.count)
+            is ResultQuestion.Plan.Subjects -> subjects(plan.credit, plan.audit, plan.count)
+            is ResultQuestion.Plan.SubjectRates -> subjectPassRates(plan.worstFirst, limit = 50)
+            is ResultQuestion.Plan.Credits -> credits(plan.codes.known(), plan.rank)
+            ResultQuestion.Plan.Spread -> spread()
+            ResultQuestion.Plan.MostFails -> mostFails()
+            ResultQuestion.Plan.FailingGrades -> failingGrades()
+            ResultQuestion.Plan.Load -> load()
+        }
+    }
+
+    private fun result(text: String, sql: String) = TemplateResult(text, sql, "results_question")
+
+    /** SQL conditions on `students s`, and the same conditions in words. */
+    private fun where(who: ResultQuestion.Who): Pair<String, String> {
+        val sql = ArrayList<String>()
+        val said = ArrayList<String>()
+        fun range(r: ResultQuestion.Range, column: ResultQuestion.Column) {
+            val lo = r.low
+            val hi = r.high
+            sql += "s.${column.sql} IS NOT NULL"
+            lo?.let { sql += "s.${column.sql} ${if (it.closed) ">=" else ">"} ${it.value}" }
+            hi?.let { sql += "s.${column.sql} ${if (it.closed) "<=" else "<"} ${it.value}" }
+            val a = if (column == ResultQuestion.Column.SGPA) "an SGPA" else "total marks"
+            said += "have $a " + when {
+                lo != null && lo.value == hi?.value -> "of exactly ${trimNum(lo.value)}"
+                lo != null && hi != null && lo.closed && hi.closed -> "from ${trimNum(lo.value)} to ${trimNum(hi.value)} (both included)"
+                else -> listOfNotNull(
+                    lo?.let { if (it.closed) "of ${trimNum(it.value)} or above" else "above ${trimNum(it.value)}" },
+                    hi?.let { if (it.closed) "of ${trimNum(it.value)} or below" else "below ${trimNum(it.value)}" },
+                ).joinToString(" and ")
+            }
+        }
+        who.result?.let {
+            sql += "s.result = '$it'"
+            said += if (it == "FAIL") "failed" else "passed"
+        }
+        who.sgpa?.let { range(it, ResultQuestion.Column.SGPA) }
+        who.aboveAverage?.let { up ->
+            val avg = db.conn.query("SELECT AVG(sgpa) FROM students") { if (it.isNull(0)) 0.0 else it.getDouble(0) }.first()
+            sql += "s.sgpa IS NOT NULL AND s.sgpa ${if (up) ">" else "<"} (SELECT AVG(sgpa) FROM students)"
+            said += "have an SGPA ${if (up) "above" else "below"} the average of ${"%.2f".format(avg)}"
+        }
+        who.marks?.let { range(it, ResultQuestion.Column.MARKS) }
+        who.fails?.let { n ->
+            val top = n.last == Int.MAX_VALUE
+            val count = "(SELECT COUNT(DISTINCT f.subject_code) FROM student_subjects f " +
+                "WHERE f.roll_no = s.roll_no AND f.grade IN ($failList))"
+            sql += if (top) "$count >= ${n.first}" else "$count BETWEEN ${n.first} AND ${n.last}"
+            said += when {
+                n.last == 0 -> "failed no subject"
+                n.first == n.last -> "failed exactly ${n.first} subject${if (n.first == 1) "" else "s"}"
+                top -> "failed ${n.first} or more subjects"
+                n.first == 0 -> "failed at most ${n.last} subject${if (n.last == 1) "" else "s"} (including those who failed none)"
+                else -> "failed ${n.first} to ${n.last} subjects"
+            }
+        }
+        if (who.failedAll) {
+            sql += "NOT EXISTS (SELECT 1 FROM student_subjects p WHERE p.roll_no = s.roll_no " +
+                "AND p.grade NOT IN ($failList) AND p.grade NOT IN ($auditList))"
+            said += "failed every graded subject they took"
+        }
+        if (who.grades.isNotEmpty()) {
+            val t = who.gradeTimes
+            sql += "(SELECT COUNT(*) FROM student_subjects g WHERE g.roll_no = s.roll_no AND g.grade IN ${inList(who.grades)}) " +
+                if (t.last == Int.MAX_VALUE) ">= ${t.first}" else "BETWEEN ${t.first} AND ${t.last}"
+            said += "have ${gradeText(who.grades)} in " + when {
+                t.first == t.last -> "exactly ${t.first} subject${if (t.first == 1) "" else "s"}"
+                t.last != Int.MAX_VALUE -> "${t.first} to ${t.last} subjects"
+                t.first == 1 -> "at least one subject"
+                else -> "${t.first} or more subjects"
+            }
+        }
+        if (who.without.isNotEmpty()) {
+            sql += "NOT EXISTS (SELECT 1 FROM student_subjects w WHERE w.roll_no = s.roll_no AND w.grade IN ${inList(who.without)})"
+            said += "have no ${gradeText(who.without)} in any subject"
+        }
+        for (part in who.subjects) {
+            val test = when {
+                part.grades.isNotEmpty() -> " AND x.grade IN ${inList(part.grades)}"
+                part.failed == true -> " AND x.grade IN ($failList)"
+                part.failed == false -> " AND x.grade NOT IN ($failList)"
+                else -> ""
+            }
+            sql += "EXISTS (SELECT 1 FROM student_subjects x WHERE x.roll_no = s.roll_no AND x.subject_code IN ${inList(part.codes)}$test)"
+            said += when {
+                part.grades.isNotEmpty() -> "got ${gradeText(part.grades)} in "
+                part.failed == true -> "failed "
+                part.failed == false -> "passed "
+                else -> "took "
+            } + codes(part.codes)
+        }
+        return (if (sql.isEmpty()) "1" else sql.joinToString(" AND ")) to said.joinToString(" and ")
+    }
+
+    private fun count(where: String): Long =
+        db.conn.query("SELECT COUNT(*) FROM students s WHERE $where") { it.getLong(0) }.first()
+
+    /**
+     * Who an SGPA figure is about. Queried, not assumed: it goes away by itself
+     * once a bundle records an SGPA for everybody.
+     */
+    private fun sgpaCover(): String {
+        val (all, with) = db.conn.query("SELECT COUNT(*), COUNT(sgpa) FROM students") { it.getLong(0) to it.getLong(1) }.first()
+        return if (with == all) "" else " Only the $with students with a recorded SGPA are counted; the other ${all - with} have none."
+    }
+
+    /** Does anybody meeting the rest of [who] have an SGPA of exactly [value]? */
+    fun anyoneAt(who: ResultQuestion.Who, value: Double): Boolean {
+        val edge = ResultQuestion.Bound(value, true)
+        return count(where(who.copy(sgpa = ResultQuestion.Range(edge, edge))).first) > 0L
+    }
+
+    private fun countWho(who: ResultQuestion.Who, list: Boolean): TemplateResult {
+        val (where, said) = where(who)
+        val sql = "SELECT s.roll_no, s.name FROM students s WHERE $where ORDER BY s.roll_no"
+        val n = count(where)
+        val failSide = who.result == "FAIL" || (who.fails?.first ?: 0) > 0 || who.subjects.any { it.failed == true }
+        val gap = if (n == 0L) emptyIntersectionNote(who.sgpa != null, failSide)?.let { " $it" }.orEmpty() else ""
+        val cover = if ((who.sgpa != null || who.aboveAverage != null) && gap.isEmpty()) sgpaCover() else ""
+        val verb = if (n == 1L) said.replace(Regex("""\bhave\b"""), "has") else said
+        val line = (if (n == 0L) "No students $said." else "${students(n)} ${verb.ifEmpty { "are in the results tables" }}.") + gap + cover
+        if (!list || n == 0L) return result(line, sql)
+        val rows = db.conn.query("$sql LIMIT $LIST_LIMIT") { label(if (it.isNull(1)) null else it.getText(1), it.getText(0)) }
+        val more = if (n > rows.size) "\n…and ${n - rows.size} more." else ""
+        return result(line + "\n" + rows.joinToString("\n") { "- $it" } + more, sql)
+    }
+
+    private fun shareOf(who: ResultQuestion.Who, base: ResultQuestion.Who): TemplateResult {
+        val (where, said) = where(who)
+        // "What percent got EX in BTCOL506" is a share of those who sat it.
+        val sat = who.subjects.singleOrNull()?.takeIf { base.everyone && who == ResultQuestion.Who(subjects = listOf(it)) && (it.failed != null || it.grades.isNotEmpty()) }
+        val (of, ofSaid) = if (sat != null) where(ResultQuestion.Who(subjects = listOf(ResultQuestion.InSubject(sat.codes)))) else where(base)
+        val n = count("$where AND $of")
+        val total = count(of)
+        val sql = "SELECT 100.0 * COUNT(*) FILTER (WHERE $where) / COUNT(*) FROM students s WHERE $of"
+        fun pct(a: Long, b: Long) = if (b == 0L) "0.0%" else "${"%.1f".format(100.0 * a / b)}%"
+        val did = if (sat == null) said else if (sat.failed == true) "failed it" else if (sat.failed == false) "passed it" else "got ${gradeText(sat.grades)} in it"
+        var text = "Of the $total students" + (if (ofSaid.isEmpty()) "" else " who $ofSaid") + ", $n (${pct(n, total)}) $did."
+        if (who.sgpa != null || who.aboveAverage != null) {
+            val with = count("$of AND s.sgpa IS NOT NULL")
+            if (with != total) text += " ${total - with} of those $total have no SGPA recorded; of the $with who do, it is ${pct(n, with)}."
+        }
+        return result(text, sql)
+    }
+
+    private fun passFail(): TemplateResult {
+        val pass = passPercentage()
+        val fail = failPercentage()
+        return result(pass.answer + " " + fail.answer, pass.debugSql + " ; " + fail.debugSql)
+    }
+
+    private fun figure(stat: ResultQuestion.Stat, column: ResultQuestion.Column, who: ResultQuestion.Who): TemplateResult {
+        val (where, said) = where(who)
+        val sql = "SELECT s.${column.sql} FROM students s WHERE $where ORDER BY s.${column.sql}"
+        val all = db.conn.query(sql) { if (it.isNull(0)) null else it.getDouble(0) }
+        val v = all.filterNotNull()
+        val whom = if (said.isEmpty()) "students" else "students who $said"
+        if (all.isEmpty()) return result("No students $said, so there is no figure to give.", sql)
+        if (v.isEmpty()) return result("No ${column.label} is recorded for $whom: all ${all.size} of those records leave it blank.", sql)
+        val x = when (stat) {
+            ResultQuestion.Stat.AVERAGE -> v.average()
+            ResultQuestion.Stat.HIGHEST -> v.last()
+            ResultQuestion.Stat.LOWEST -> v.first()
+            ResultQuestion.Stat.MEDIAN -> (v[(v.size - 1) / 2] + v[v.size / 2]) / 2
+        }
+        val shown = if (column == ResultQuestion.Column.MARKS && x == Math.floor(x)) trimNum(x) else "%.2f".format(x)
+        val holders = v.count { it == x }
+        val by = if (stat == ResultQuestion.Stat.HIGHEST || stat == ResultQuestion.Stat.LOWEST) ", held by ${students(holders.toLong())}" else ""
+        val blank = all.size - v.size
+        val across = if (blank == 0) "across all ${all.size} $whom" else
+            "across the ${v.size} of ${all.size} $whom who have one (the other $blank have no ${column.label} recorded)"
+        return result("The ${stat.name.lowercase()} ${column.label} is $shown$by, $across.", sql)
+    }
+
+    private fun gradeEntries(grades: List<String>, codes: List<String>): TemplateResult {
+        val at = "grade IN ${inList(grades)}" + if (codes.isEmpty()) "" else " AND subject_code IN ${inList(codes)}"
+        val sql = "SELECT COUNT(*), COUNT(DISTINCT roll_no) FROM student_subjects WHERE $at"
+        val (n, who) = db.conn.query(sql) { it.getLong(0) to it.getLong(1) }.first()
+        val place = if (codes.isEmpty()) "across all subjects" else "in ${codes(codes)}"
+        return result(
+            if (n == 0L) "No ${gradeText(grades)} grade was given $place."
+            else "${gradeText(grades)} was given $n time${if (n == 1L) "" else "s"} $place, to ${students(who)}.", sql,
+        )
+    }
+
+    private fun tally(codes: List<String>): Pair<List<Pair<String, Long>>, String> {
+        val sql = "SELECT grade, COUNT(*) FROM student_subjects WHERE grade IS NOT NULL" +
+            (if (codes.isEmpty()) "" else " AND subject_code IN ${inList(codes)}") + " GROUP BY grade ORDER BY COUNT(*) DESC, grade"
+        return db.conn.query(sql) { it.getText(0) to it.getLong(1) } to sql
+    }
+
+    private fun commonGrade(most: Boolean, codes: List<String>): TemplateResult {
+        val (all, sql) = tally(codes)
+        val graded = all.filterNot { Grades.isAudit(it.first) }
+        val place = if (codes.isEmpty()) "across all subjects" else "in ${codes(codes)}"
+        if (graded.isEmpty()) return result("Every entry $place is an audit entry, so there is no most common grade.", sql)
+        val at = if (most) graded.first().second else graded.last().second
+        val top = graded.filter { it.second == at }.map { it.first }
+        val audit = all.filter { Grades.isAudit(it.first) }.sumOf { it.second }
+        return result(
+            "The ${if (most) "most" else "least"} common grade${if (top.size > 1) "s" else ""} $place ${if (top.size > 1) "are" else "is"} ${top.joinToString(" and ")}, given $at time${if (at == 1L) "" else "s"}" +
+                (if (top.size > 1) " each" else "") + "." +
+                (if (audit > 0) " Audit entries (AU, $audit) are not counted as a grade." else ""), sql,
+        )
+    }
+
+    private fun distribution(codes: List<String>): TemplateResult {
+        val (all, sql) = tally(codes)
+        val order = Grades.GRADE_POINTS.entries.sortedByDescending { it.value }.map { it.key } + Grades.AUDIT_GRADES
+        val head = if (codes.isEmpty()) "Grades given across all subjects:" else "Grades given in ${codes(codes)}:"
+        return result(head + "\n" + all.sortedBy { order.indexOf(it.first) }.joinToString("\n") { (g, n) ->
+            "- $g: $n" + if (Grades.isAudit(g)) " (audit)" else if (Grades.isFail(g)) " (fail)" else ""
+        }, sql)
+    }
+
+    /** How many of [grades] each graded subject holds, most first. Audit courses cannot be failed, so they are left out. */
+    private fun perSubject(grades: List<String>, codes: List<String> = emptyList()): Pair<List<Pair<String, Long>>, String> {
+        val audit = grades.any { Grades.isAudit(it) }
+        val sql = "SELECT subject_code, COUNT(*) FILTER (WHERE grade IN ${inList(grades)}) AS n FROM student_subjects WHERE 1" +
+            (if (audit) "" else " AND grade NOT IN ($auditList)") +
+            (if (codes.isEmpty()) "" else " AND subject_code IN ${inList(codes)}") +
+            " GROUP BY subject_code ORDER BY n DESC, subject_code"
+        return db.conn.query(sql) { it.getText(0) to it.getLong(1) } to sql
+    }
+
+    private fun subjectRank(grades: List<String>, most: Boolean?, codes: List<String>): TemplateResult {
+        val (rows, sql) = perSubject(grades, codes)
+        val what = if (failing(grades)) "failures" else "${gradeText(grades)} grades"
+        if (rows.isEmpty()) return result("Those are audit courses, which carry no pass or fail.", sql)
+        if (rows.all { it.second == 0L }) return result("None of the ${rows.size} graded subjects has any ${what.removeSuffix("s")}.", sql)
+        fun line(r: Pair<String, Long>) = "- ${r.first}: ${r.second}"
+        if (most == null) return result("Number of $what per subject:\n" + rows.joinToString("\n", transform = ::line), sql)
+        val at = if (most) rows.first().second else rows.last().second
+        val top = rows.filter { it.second == at }
+        val rest = (if (most) rows else rows.reversed()).filter { it.second != at }.take(3)
+        val lead = "${top.joinToString(", ") { title(it.first) }} ${if (top.size == 1) "has" else "each have"} the ${if (most) "most" else "fewest"} $what: " +
+            (if (at == 0L) "none" else "$at") + "."
+        return result(lead + if (rest.isEmpty()) "" else "\nNext:\n" + rest.joinToString("\n", transform = ::line), sql)
+    }
+
+    private fun subjectsWhere(grades: List<String>, times: IntRange, count: Boolean): TemplateResult {
+        val (rows, sql) = perSubject(grades)
+        val hit = rows.filter { it.second >= times.first && it.second <= times.last }
+        val what = if (failing(grades)) "failure" else "${gradeText(grades)} grade"
+        val how = when {
+            times.last == 0 -> "no ${what}s"
+            times.first == times.last -> "exactly ${times.first} $what${if (times.first == 1) "" else "s"}"
+            times.last == Int.MAX_VALUE -> "${if (times.first <= 1) "at least 1 $what" else "${times.first} or more ${what}s"}"
+            else -> "from ${times.first} to ${times.last} ${what}s"
+        }
+        val verb = if (hit.size == 1) "has" else "have"
+        val lead = (if (hit.isEmpty()) "None" else "${hit.size}") + " of the ${rows.size} graded subjects ${if (hit.isEmpty()) "has" else verb} $how"
+        val body = if (hit.isEmpty()) "." else if (times.last == 0) ": ${hit.joinToString(", ") { title(it.first) }}." else
+            ":\n" + hit.joinToString("\n") { "- ${it.first}: ${it.second}" }
+        val audit = subjectTable().count { it.audit }
+        return result(lead + body + if (times.last == 0 && failing(grades) && audit > 0) " The $audit audit courses are left out: nobody can fail those." else "", sql)
+    }
+
+    private class Sub(val code: String, val credit: Long, val audit: Boolean, val took: Long)
+    private val subjectSql = "SELECT subject_code, MAX(credit), MIN(grade IN ($auditList)), COUNT(*) FROM student_subjects GROUP BY subject_code ORDER BY subject_code"
+    private fun subjectTable() = db.conn.query(subjectSql) { Sub(it.getText(0), if (it.isNull(1)) 0 else it.getLong(1), it.getLong(2) != 0L, it.getLong(3)) }
+
+    private fun subjects(credit: Int?, audit: Boolean?, count: Boolean): TemplateResult {
+        val all = subjectTable()
+        val hit = all.filter { (credit == null || it.credit == credit.toLong()) && (audit == null || it.audit == audit) }
+        val kind = (if (audit == true) " audit" else if (audit == false) " graded" else "")
+        val worth = if (credit == null) "" else " worth $credit credit${if (credit == 1) "" else "s"}"
+        if (hit.isEmpty()) return result("No$kind subject in the results tables is$worth.", subjectSql)
+        val audits = if (audit == null && credit == null) all.count { it.audit } else 0
+        val note = if (audits > 0) " (${all.size - audits} graded and $audits audit)" else ""
+        val s = if (hit.size == 1) "subject" else "subjects"
+        val list = hit.joinToString(", ") { it.code }
+        return result("The results tables hold ${hit.size}$kind $s$worth$note: $list.", subjectSql)
+    }
+
+    private fun credits(codes: List<String>, most: Boolean?): TemplateResult {
+        val all = subjectTable()
+        fun c(n: Long) = "$n credit${if (n == 1L) "" else "s"}"
+        if (codes.isNotEmpty()) {
+            return result(all.filter { it.code in codes }.joinToString("\n") {
+                "${title(it.code)} carries ${c(it.credit)}." + if (it.audit) " It is an audit course." else ""
+            }, subjectSql)
+        }
+        if (most != null) {
+            val graded = all.filterNot { it.audit }
+            val at = if (most) graded.maxOf { it.credit } else graded.minOf { it.credit }
+            return result("The ${if (most) "most" else "fewest"} credits any graded subject carries is $at: " +
+                graded.filter { it.credit == at }.joinToString(", ") { it.code } + ".", subjectSql)
+        }
+        val sql = "SELECT DISTINCT SUM(credit) FROM student_subjects GROUP BY roll_no ORDER BY 1"
+        val totals = db.conn.query(sql) { it.getLong(0) }
+        val per = if (totals.size == 1) "Each student's subjects add up to ${c(totals[0])}." else
+            "Students' subjects add up to between ${totals.first()} and ${c(totals.last())}."
+        return result(per + " By subject:\n" + all.joinToString("\n") { "- ${it.code}: ${c(it.credit)}" + if (it.audit) " (audit)" else "" }, sql)
+    }
+
+    private fun spread(): TemplateResult {
+        val sql = "SELECT MIN(sgpa), MAX(sgpa) FROM students"
+        val (lo, hi) = db.conn.query(sql) { if (it.isNull(0)) null else it.getDouble(0) to it.getDouble(1) }.first()
+            ?: return result("No SGPA is recorded for any student.", sql)
+        return result("SGPA runs from ${"%.2f".format(lo)} to ${"%.2f".format(hi)}, a difference of ${"%.2f".format(hi - lo)}." + sgpaCover(), sql)
+    }
+
+    private fun failingGrades(): TemplateResult {
+        val fail = Grades.FAIL_GRADES.toList()
+        val pass = Grades.GRADE_POINTS.entries.sortedByDescending { it.value }.map { it.key }.filterNot { Grades.isFail(it) }
+        return result(
+            "${fail.joinToString(", ")} is the only failing grade. ${pass.joinToString(", ")} are all passes, and " +
+                "${Grades.AUDIT_GRADES.joinToString(", ")} marks an audit course, which has no pass or fail.",
+            "(grade scale from Grades)",
+        )
+    }
+
+    private fun mostFails(): TemplateResult {
+        val sql = "SELECT n, COUNT(*) FROM (SELECT COUNT(DISTINCT subject_code) AS n FROM student_subjects " +
+            "WHERE grade IN ($failList) GROUP BY roll_no) GROUP BY n ORDER BY n DESC LIMIT 1"
+        val (n, who) = db.conn.query(sql) { it.getLong(0) to it.getLong(1) }.firstOrNull()
+            ?: return result("No student failed any subject.", sql)
+        return result("The most subjects failed by any one student is $n. ${students(who)} failed that many.", sql)
+    }
+
+    private fun load(): TemplateResult {
+        val sql = "SELECT DISTINCT COUNT(*), SUM(grade IN ($auditList)) FROM student_subjects GROUP BY roll_no ORDER BY 1"
+        val rows = db.conn.query(sql) { it.getLong(0) to it.getLong(1) }
+        val each = rows.singleOrNull()
+            ?: return result("Students have between ${rows.first().first} and ${rows.last().first} subjects each.", sql)
+        return result("Each student has ${each.first} subjects on record" + (if (each.second > 0) ", ${each.second} of them audit" else "") +
+            ". There are ${subjectTable().size} different subjects in the tables altogether.", sql)
+    }
+
     private fun label(name: String?, roll: String) = if (name.isNullOrBlank()) roll else "$name ($roll)"
 
     private fun trimNum(d: Double) = if (d == d.toLong().toDouble()) d.toLong().toString() else d.toString()
 
     companion object {
+        /** Enough to read through on a phone. The count above the list is always the full one. */
+        private const val LIST_LIMIT = 50
+
+        /** "| BTHM505 (A/B) | Elective-III: Economics & Management / Business Communication |" */
+        private val SYLLABUS_ROW =
+            Regex("""\|\s*(BT[A-Z]+\d{3}[A-Z]?)\s*(?:\(([A-Z](?:/[A-Z])*)\))?\s*\|\s*([^|\n]+?)\s*\|""")
+
         private val NAME_STOPWORDS = setOf(
             "RESULT", "RESULTS", "RECORD", "MARKSHEET", "MARKS", "GRADE", "GRADES",
             "SCORE", "SCORES", "DETAILS", "CGPA", "SGPA", "GPA", "STUDENT",
