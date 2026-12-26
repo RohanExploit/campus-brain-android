@@ -373,7 +373,7 @@ object AnswerCheck {
      * and a break whose separator contains a newline is always taken, so a
      * table row cannot be glued to the row below it.
      */
-    private fun sentencePieces(text: String): List<String> {
+    internal fun sentencePieces(text: String): List<String> {
         val out = ArrayList<String>()
         val cur = StringBuilder()
         var pos = 0
@@ -1165,6 +1165,11 @@ object AnswerCheck {
         }.map { it.index to it.value }
     }
 
+    private val HOW_COUNTED = Regex(
+        """\b(?:counted|calculated|computed|measured|overall|separately|subject[ -]?wise)\b|\b(?:each|every|per) subject\b""",
+        RegexOption.IGNORE_CASE
+    )
+
     fun applyToStated(q: Question, chunks: List<RetrievedChunk>): String? =
         applyToStatedEvidence(q, chunks)?.text
 
@@ -1172,6 +1177,9 @@ object AnswerCheck {
     internal fun applyToStatedEvidence(q: Question, chunks: List<RetrievedChunk>): Composition? {
         if (q.need != Need.ELIGIBILITY) return null
         val stated = q.statedPercent ?: return null
+        // "Is 75% counted overall or for each subject" asks how the rule works,
+        // not whether 75 meets it.
+        if (HOW_COUNTED.containsMatchIn(q.raw)) return null
         val indexed = subjectRelevantIndexed(q, chunks)
         if (indexed.isEmpty()) return null
         val indices = indexed.map { it.first }

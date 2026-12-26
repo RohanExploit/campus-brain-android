@@ -53,6 +53,23 @@ class WordPieceTokenizer private constructor(
         return Encoded(ids, LongArray(ids.size) { 1L })
     }
 
+    class EncodedPair(val ids: LongArray, val attentionMask: LongArray, val typeIds: LongArray) {
+        val size: Int get() = ids.size
+    }
+
+    /** `[CLS] a [SEP] b [SEP]`, the second half marked as such. */
+    fun encodePair(a: String, b: String, maxA: Int = 40, maxLen: Int = 128): EncodedPair {
+        val first = tokenize(a).take(maxA)
+        val second = tokenize(b).take(maxLen - 3 - first.size)
+        fun id(p: String) = (vocab[p] ?: unkId).toLong()
+        val ids = longArrayOf(clsId.toLong()) + first.map(::id) + sepId.toLong() + second.map(::id) + sepId.toLong()
+        val types = LongArray(ids.size) { if (it < first.size + 2) 0L else 1L }
+        return EncodedPair(ids, LongArray(ids.size) { 1L }, types)
+    }
+
+    /** The pieces [encode] keeps, one per position between [CLS] and [SEP]. */
+    fun keptPieces(text: String, maxLen: Int = MAX_LEN): List<String> = tokenize(text).take(maxLen - 2)
+
     /** Text -> word pieces, without special tokens. Exposed for testing. */
     fun tokenize(text: String): List<String> {
         val out = ArrayList<String>()

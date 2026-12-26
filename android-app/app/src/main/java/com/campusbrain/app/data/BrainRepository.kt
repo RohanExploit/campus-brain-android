@@ -2,9 +2,11 @@ package com.campusbrain.app.data
 
 import android.content.Context
 import android.util.Log
+import com.campusbrain.app.embed.LineChecker
 import com.campusbrain.app.embed.MiniLmEmbedder
 import com.campusbrain.app.pack.OrgPack
 import com.campusbrain.app.pack.PackChoice
+import com.campusbrain.app.retrieval.EvidenceReader
 import com.campusbrain.app.retrieval.FtsSearch
 import com.campusbrain.app.retrieval.GraphTraverse
 import com.campusbrain.app.retrieval.HybridSearch
@@ -56,6 +58,12 @@ class BrainRepository private constructor(
          * one never has its database closed underneath it.
          */
         private val opened = HashMap<String, BrainRepository>()
+
+        /** One for all organizations: it knows no corpus. */
+        private var checker: LineChecker? = null
+
+        private fun checker(context: Context): LineChecker? =
+            checker ?: LineChecker.create(context.applicationContext).also { checker = it }
 
         /** Call on a background dispatcher. Safe to call more than once. */
         @Synchronized
@@ -122,7 +130,8 @@ class BrainRepository private constructor(
                 val prototypes = if (embed?.isReady == true && pack.meaningRoutes) RoutePrototypes.create(embed) else null
                 val router = QueryRouter(db, hybrid, tabular, graph, prototypes,
                     cloud = if (pack.cloudAnswers) com.campusbrain.app.answer.CloudAnswer(context) else null,
-                    pack = pack, records = RecordsEngine.forPack(pack, db, tabular))
+                    pack = pack, records = RecordsEngine.forPack(pack, db, tabular),
+                    reader = embed?.takeIf { it.isReady }?.let { EvidenceReader(db, hybrid, it, checker(context)) })
                 if (embed?.isReady == true) vectors.warm()
 
                 val ingest = DocumentIngest(
