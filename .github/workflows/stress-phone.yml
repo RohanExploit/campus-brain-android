@@ -1,0 +1,46 @@
+name: Virtual phone stress test (temporary)
+# Lives only on the stress-test-phone branch: the whole app on an Android 11
+# emulator, then again after a restart with the network off.
+on:
+  push:
+    branches: [stress-test-phone]
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Model
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release download assets-v1 --repo "$GITHUB_REPOSITORY" --pattern model.onnx --dir android-app/app/src/main/assets/minilm --clobber
+      - name: Build
+        working-directory: android-app
+        run: chmod +x gradlew && ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --console=plain --no-daemon -q && ls -la app/build/outputs/apk/debug/*.apk
+      - name: Emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK=$ANDROID_HOME; export PATH=$SDK/cmdline-tools/latest/bin:$SDK/emulator:$SDK/platform-tools:$PATH
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
+          IMG="system-images;android-30;google_apis;x86_64"
+          sdkmanager "$IMG" emulator platform-tools >/dev/null </dev/null
+          echo no | avdmanager create avd -n t -k "$IMG" -d pixel_4 --force
+          (emulator -avd t -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -partition-size 6000 >/tmp/emu.log 2>&1 &)
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          adb shell getprop ro.product.cpu.abilist; sleep 10
+          O=android-app/app/build/outputs/apk
+          adb install -r $O/debug/app-debug.apk; adb install -r -t $O/androidTest/debug/app-debug-androidTest.apk
+          adb logcat -G 16M; adb shell pm list instrumentation
+          run() { timeout 1200 adb shell am instrument -w -e class com.campusbrain.app.StressDeviceTest -e part $1 com.campusbrain.app.test/androidx.test.runner.AndroidJUnitRunner; }
+          run before
+          adb shell am force-stop com.campusbrain.app; adb shell svc wifi disable; adb shell svc data disable; sleep 3
+          adb shell ping -c1 -W2 8.8.8.8 || echo "offline, as meant"
+          run after
+      - name: Logs
+        if: always()
+        run: |
+          timeout 30 $ANDROID_HOME/platform-tools/adb logcat -d -s STRESS | cut -c1-400 | tail -150
+          timeout 30 $ANDROID_HOME/platform-tools/adb logcat -d | grep -E "FATAL|AndroidRuntime|ANR in|has died|OutOfMemory|line checker" | head -40
