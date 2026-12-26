@@ -2,13 +2,14 @@
 
 `.github/workflows/release-app.yml` puts a new version of the app on the release page
 each time a change to `android-app/` reaches `main`. It can also be started by hand:
-Actions, **Release the Android app**, **Run workflow**.
+Actions, **Release the Android app**, **Run workflow**. Choose `main`: other branches are
+only checked, not published.
 
 Each run does these steps and stops at the first one that fails:
 
-1. Runs the full test suite and builds the release app with the search model inside.
-2. Checks that the college data, the company pack, the model and its vocabulary are in
-   the app file and match the repository.
+1. Runs the Android unit tests, which include the recorded answers, and builds the release app with the search model inside.
+2. Checks that the college data, the company pack and the vocabulary in the app file match
+   the repository, and that the model matches the one on the `assets-v1` release.
 3. Installs that same file on an Android 11 virtual phone, switches on airplane mode and
    asks one college and one company question. Then it starts the app six more times.
 4. Signs it with the upload key and publishes it as `v1.1.<run number>`.

@@ -6,6 +6,7 @@ college and one company question through the real screens.
 Exits non-zero if the app does not open, crashes or gives a wrong answer. The two
 questions are policy and stock questions, so no student row reaches the log.
 """
+import atexit
 import pathlib
 import re
 import subprocess
@@ -35,6 +36,8 @@ def fail(why):
 
 def nodes():
     for _ in range(8):
+        # Removed first, or a failed dump would show the previous screen.
+        adb("shell", "rm", "-f", "/sdcard/ui.xml")
         adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
         xml = adb("exec-out", "cat", "/sdcard/ui.xml").decode(errors="replace")
         if "<hierarchy" in xml:
@@ -93,12 +96,26 @@ def ask(question, name, *expected):
         fail(f"answer lacks {missing}")
 
 
-print(adb("install", "-r", apk, timeout=180).decode().strip())
+installed = adb("install", "-r", apk, timeout=180).decode().strip()
+print(installed)
+if "Success" not in installed:
+    fail("the app did not install")
 info = adb("shell", "dumpsys", "package", APP).decode()
 for key in ("versionName", "versionCode", "primaryCpuAbi"):
     print(re.search(rf"{key}=\S+", info).group(0) if key in info else fail("not installed"))
+
+
+def restore():
+    adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
+    adb("shell", "wm", "size", "reset")
+    adb("shell", "wm", "density", "reset")
+
+
+atexit.register(restore)
 adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
-print("airplane mode:", adb("shell", "settings", "get", "global", "airplane_mode_on").decode().strip())
+if adb("shell", "settings", "get", "global", "airplane_mode_on").strip() != b"1":
+    fail("airplane mode did not switch on")
+print("ok: airplane mode")
 
 # A smaller screen, because the virtual phone draws every pixel on the CPU.
 adb("shell", "wm", "size", "720x1520")
@@ -121,8 +138,14 @@ tap(text="Skip")
 ask("what is the minimum attendance percentage", "college", "minimum of 75%")
 tap(rid="orgSwitch")
 tap(text="Jalvetra Pumps")
-time.sleep(10)
-ask("which products are below the reorder level", "company", "Khet Solar", "Megha 1000", "Khet 300")
+for _ in range(20):
+    if "Answering for: Jalvetra Pumps" in screen():
+        break
+    time.sleep(3)
+else:
+    fail("the app did not switch to the company")
+ask("which products are below the reorder level", "company",
+    "6 products below the reorder level", "Khet Solar", "Megha 1000", "Khet 300")
 
 # Cold starts: the app once died on most of these, as two threads read the corpus
 # at the same moment. One good start proves little.

@@ -9,9 +9,21 @@ $ErrorActionPreference = 'Stop'
 $repo = 'RohanExploit/campus-brain-android'
 $app = Join-Path $PSScriptRoot '..\android-app'
 
+# Gradle reads this file with java.util.Properties, where a backslash is an escape
+# and the text is Latin-1. Reading it any other way could send a wrong password.
+function ConvertFrom-JavaValue([string]$text) {
+    [regex]::Replace($text, '\\(u[0-9A-Fa-f]{4}|.)', {
+        param($m)
+        $e = $m.Groups[1].Value
+        if ($e.Length -eq 5) { return [string][char][Convert]::ToInt32($e.Substring(1), 16) }
+        switch -CaseSensitive ($e) { 't' { "`t" } 'n' { "`n" } 'r' { "`r" } 'f' { "`f" } default { $e } }
+    })
+}
+
 $props = @{}
-foreach ($line in Get-Content (Join-Path $app 'keystore.properties')) {
-    if ($line -match '^\s*([^#!=\s]+)\s*=\s*(.*?)\s*$') { $props[$Matches[1]] = $Matches[2] }
+$file = (Resolve-Path (Join-Path $app 'keystore.properties')).Path
+foreach ($line in [IO.File]::ReadAllLines($file, [Text.Encoding]::GetEncoding(28591))) {
+    if ($line -match '^\s*([^#!=:\s]+)\s*[=:]\s*(.*)$') { $props[$Matches[1]] = ConvertFrom-JavaValue $Matches[2] }
 }
 foreach ($name in 'storeFile', 'storePassword', 'keyAlias', 'keyPassword') {
     if (-not $props[$name]) { throw "keystore.properties has no $name" }

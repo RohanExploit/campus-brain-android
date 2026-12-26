@@ -128,6 +128,15 @@ jobs:
         with:
           name: company-brain-apk
 
+      # check_apk.sh compares against it, and this job starts from a clean checkout.
+      - name: Fetch the search model
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dir=android-app/app/src/main/assets/minilm
+          gh release download assets-v1 --repo "$GITHUB_REPOSITORY" --pattern model.onnx --dir "$dir" --clobber
+          echo "274dae96d84b2708264c154f62fbfd420c9279530e12558d9a37a8e7068c9318  $dir/model.onnx" | sha256sum -c
+
       # Signed here rather than in Gradle so the key never sits next to build
       # plugins and libraries.
       - name: Sign
@@ -159,6 +168,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           APK: ${{ steps.sign.outputs.apk }}
         run: |
+          # A re-run of an old build must not become the latest download: phones
+          # refuse to go back to a lower version.
+          newest=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --exclude-drafts --json tagName \
+            --jq '.[].tagName' | sed -nE 's/^v1\.1\.([0-9]+)$/\1/p' | sort -n | tail -1)
+          if [ "${newest:-0}" -ge "$GITHUB_RUN_NUMBER" ]; then
+            echo "::error::v1.1.$newest is already published. Start a new run instead."
+            exit 1
+          fi
           {
             echo "Built from \`${GITHUB_SHA::7}\`. For phones with Android 8.0 or newer and a 64-bit ARM processor."
             echo

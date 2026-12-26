@@ -8,9 +8,10 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 main=$root/android-app/app/src/main
 check() { # path inside the APK, file it must equal
   local got want
-  got=$(unzip -p "$apk" "$1" | sha256sum | cut -d' ' -f1)
+  got=$(unzip -p "$apk" "$1" 2>/dev/null | sha256sum | cut -d' ' -f1) || got=missing
+  [ -s "$2" ] || { echo "::error::$2 is not in this checkout, so there is nothing to compare with"; exit 1; }
   want=$(sha256sum "$2" | cut -d' ' -f1)
-  [ -s "$2" ] && [ "$got" = "$want" ] || { echo "::error::$1 is missing or differs"; exit 1; }
+  [ "$got" = "$want" ] || { echo "::error::$1 is missing or differs"; exit 1; }
   echo "ok  $1  $got"
 }
 for f in brain.db packs/jalvetra.db minilm/model.onnx minilm/vocab.txt; do
