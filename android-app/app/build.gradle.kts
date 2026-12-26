@@ -33,7 +33,7 @@ android {
             // ABIs keeps the bundled SQLite and ONNX Runtime native payloads to
             // one architecture. NOTE: an x86_64 emulator cannot install this
             // build; add "x86_64" here if you need emulator testing.
-            abiFilters += "arm64-v8a"
+            abiFilters += listOf("arm64-v8a", "x86_64")
         }
     }
 
