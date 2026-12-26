@@ -519,13 +519,17 @@ object AnswerCheck {
         // two otherwise. Widening the search space is already a large loosening
         // and this is not the place to add a second one.
         val required = minOf(2, q.terms.size)
+        val wantsFloor = asksForFloor(q)
         var best: Finding? = null
         var bestScore = Int.MIN_VALUE
         chunks.forEachIndexed { ci, chunk ->
             if (!coversQuestion(q, chunk, vocabulary)) return@forEachIndexed
             for (sentence in sentencesOf(chunk.content)) {
                 val lower = sentence.lowercase()
-                val hits = q.terms.count { mentions(lower, it) }
+                // "75%" is a percentage, though it does not spell the word.
+                val hits = q.terms.count {
+                    mentions(lower, it) || (wantsFloor && it in PERCENT_WORDS && '%' in lower)
+                }
                 if (hits < required) continue
                 if (!satisfiesShape(q, lower)) continue
                 // Topic coverage dominates. Then, for a question asking what
@@ -538,7 +542,9 @@ object AnswerCheck {
                 // the policy from the same document's "Date: 15 July 2026"
                 // signature block. Retrieval rank breaks whatever is left.
                 val requirement =
-                    if (q.need == Need.QUANTITY && REQUIREMENT_CUE.containsMatchIn(lower)) 200 else 0
+                    if (q.need == Need.QUANTITY && REQUIREMENT_CUE.containsMatchIn(lower) &&
+                        !(wantsFloor && statesOnlyCeiling(lower))
+                    ) 200 else 0
                 val score = hits * 1000 + requirement + permissionBonus(q, lower) +
                     (if (numberNearTerm(lower, q.terms)) 100 else 0) - ci
                 if (score > bestScore) {
@@ -843,6 +849,33 @@ object AnswerCheck {
             """|\bmandatory\b|\bno\s+more\s+than\b|\bnot\s+less\s+than\b""",
         RegexOption.IGNORE_CASE
     )
+
+    private val FLOOR_WORD = Regex(
+        """\bminimum\b|\bat\s+least\b|\brequired\b|\bmandatory\b|\bcompulsory\b""" +
+            """|\bneed(?:ed)?\b|\bnot\s+less\s+than\b""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private val PERCENT_WORDS = setOf("percentage", "percent")
+
+    private val CEILING_WORD =
+        Regex("""\bmaximum\b|\bat\s+most\b|\bno\s+more\s+than\b""", RegexOption.IGNORE_CASE)
+
+    /**
+     * Does the question ask for the least that will do?
+     *
+     * "What is the minimum attendance percentage?" was answered "Condonation
+     * can raise counted attendance by at most 10 percentage points", which tied
+     * with "A minimum of 75% attendance ... is required" on every count: two
+     * topic words each, a number beside them, and a requirement word, because
+     * "at most" was read as one. Rank broke the tie the wrong way. A limit on
+     * the most is not an answer to a question about the least.
+     */
+    private fun asksForFloor(q: Question): Boolean =
+        q.need == Need.QUANTITY && FLOOR_WORD.containsMatchIn(q.raw) && !CEILING_WORD.containsMatchIn(q.raw)
+
+    private fun statesOnlyCeiling(lowerSentence: String): Boolean =
+        CEILING_WORD.containsMatchIn(lowerSentence) && !FLOOR_WORD.containsMatchIn(lowerSentence)
 
     /** How close a digit has to be to a topic word to count as being about it. */
     private const val NEAR_CHARS = 60

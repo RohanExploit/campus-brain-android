@@ -40,7 +40,7 @@ TABULAR	false	d81a268e00ad4bcc	fe0b1015f0b65026	how many students scored above 9
 FACT	true	5cad24a55b07ddd0	cd855cbd85341fa4	list students who were caught cheating
 TABULAR	false	64c66cd6d811ccbc	dfcbe9ce27f79b3c	how many students failed and what is the pass percentage
 FACT	false	a3cb3e0de2151f5f	e396450ede7700a3	what is the minimum attendance and what happens if I miss it
-FACT	false	f6a0dff33955e8ca	16e273cfeb1d0217	What is the minimum attendance percentage?
+FACT	false	8c9f05f5cda15670	143c436e7f34661e	What is the minimum attendance percentage?
 TABULAR	false	00c4557255e7f63a	95bc8612180311ed	Did student 23067571263053 pass?
 TABULAR	false	00c4557255e7f63a	03927b782350f885	roll no 23067571263053
 GLOBAL	true	11a68419693caabb	28a6f713610e3406	student mentorship program
@@ -538,7 +538,7 @@ FACT	true	f68259312aaa0977	910a3cbc070c2f8c	How many credits are required to be 
 FACT	true	5ed9cca76953142a	36d5e6eab03c376d	What is the maximum number of credits a student may register for in a regular semester?
 TABULAR	false	7dcabc0612fa1c1a	66389524ff48cd09	Which grades count as failing?
 FACT	false	99b6886aa52e0609	31346b5784ea49b3	Does an AB grade mean the student failed?
-FACT	false	8c9f05f5cda15670	0f017647d687dde4	What is the minimum attendance percentage needed to sit the end-semester exam?
+FACT	false	8c9f05f5cda15670	97b2d4dad6367396	What is the minimum attendance percentage needed to sit the end-semester exam?
 FACT	false	6a11250a09f94276	7d38379a74174292	If a student's attendance is 68 percent, what can they do?
 FACT	false	3e744094b4ce4dd8	a0727d2a5bf3ab35	At what CGPA is a student put on academic probation?
 FACT	true	dd12456ce98d2947	e34211004b47decd	How much does it cost to get an answer script re-checked?
