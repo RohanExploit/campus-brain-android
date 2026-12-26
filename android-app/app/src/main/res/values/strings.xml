@@ -19,6 +19,11 @@
          than explaining itself in a sentence that had to be truncated. -->
     <string name="offline_banner">Offline</string>
     <string name="sources_label">SOURCES</string>
+    <!-- %1$s is the organization's name, from its pack. -->
+    <string name="org_switch_fmt">Answering for: %1$s  ·  Change</string>
+    <string name="org_switch_title">Answer for</string>
+    <string name="org_switch_cancel">Cancel</string>
+    <string name="org_switch_failed">Those documents could not be opened. Nothing has changed.</string>
     <string name="ask_empty_title">Ask the college anything</string>
     <string name="result_empty_title">Look up a result</string>
     <string name="how_i_answered">How I answered this</string>

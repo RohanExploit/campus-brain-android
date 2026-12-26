@@ -60,8 +60,7 @@ class BrainDb private constructor(
     fun close() = conn.close()
 
     companion object {
-        private const val ASSET_NAME = "brain.db"
-        private const val STAMP_NAME = "brain.db.stamp"
+        private const val COLLEGE_ASSET = "brain.db"
 
         /**
          * Resolution order, mirroring the Flutter app's:
@@ -75,26 +74,29 @@ class BrainDb private constructor(
          * Re-copies when the asset's built_at_utc differs from the stamp, so a
          * newly installed APK is never shadowed by an older extracted copy.
          */
-        fun open(context: Context): BrainDb {
-            val external = context.getExternalFilesDir(null)?.let { File(it, ASSET_NAME) }
+        fun open(context: Context, asset: String = COLLEGE_ASSET): BrainDb {
+            // Each organization's corpus is its own file on the phone, named
+            // after its asset, so switching never copies one over another.
+            val fileName = asset.substringAfterLast('/')
+            val external = context.getExternalFilesDir(null)?.let { File(it, fileName) }
             if (external != null && external.exists() && external.length() > 0) {
                 return openAt(external.absolutePath, "external (adb push)")
             }
 
-            val internal = File(context.filesDir, ASSET_NAME)
-            val assetStamp = readAssetStamp(context)
-            val stampFile = File(context.filesDir, STAMP_NAME)
+            val internal = File(context.filesDir, fileName)
+            val assetStamp = readAssetStamp(context, asset)
+            val stampFile = File(context.filesDir, "$fileName.stamp")
             val staleCopy = internal.exists() &&
                 assetStamp != null &&
                 (!stampFile.exists() || stampFile.readText() != assetStamp)
 
             if (!internal.exists() || internal.length() == 0L || staleCopy) {
-                if (!copyAsset(context, internal)) {
+                if (!copyAsset(context, asset, internal)) {
                     throw BrainDbMissingException(
                         "No corpus on this device.\n\n" +
                             "Push one with:\n" +
-                            "adb push brain.db /sdcard/Android/data/" +
-                            context.packageName + "/files/brain.db"
+                            "adb push $fileName /sdcard/Android/data/" +
+                            context.packageName + "/files/$fileName"
                     )
                 }
                 assetStamp?.let { stampFile.writeText(it) }
@@ -104,7 +106,7 @@ class BrainDb private constructor(
 
         private fun openAt(path: String, source: String): BrainDb {
             val db = openWith(BundledSQLiteDriver(), path, source)
-            Log.i(TAG, "opened brain.db from $source: $path")
+            Log.i(TAG, "opened corpus from $source: $path")
             return db
         }
 
@@ -132,13 +134,13 @@ class BrainDb private constructor(
             return BrainDb(conn, path, source)
         }
 
-        private fun copyAsset(context: Context, dest: File): Boolean = try {
-            context.assets.open(ASSET_NAME).use { input ->
+        private fun copyAsset(context: Context, asset: String, dest: File): Boolean = try {
+            context.assets.open(asset).use { input ->
                 dest.outputStream().use { output -> input.copyTo(output) }
             }
             true
         } catch (e: Exception) {
-            Log.w(TAG, "no bundled $ASSET_NAME asset: ${e.javaClass.simpleName}")
+            Log.w(TAG, "no bundled $asset asset: ${e.javaClass.simpleName}")
             false
         }
 
@@ -147,9 +149,9 @@ class BrainDb private constructor(
          * the staleness check costs no disk. Returns null when there is no
          * bundled asset at all.
          */
-        private fun readAssetStamp(context: Context): String? = try {
+        private fun readAssetStamp(context: Context, asset: String): String? = try {
             val tmp = File.createTempFile("stampprobe", ".db", context.cacheDir)
-            context.assets.open(ASSET_NAME).use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
+            context.assets.open(asset).use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
             val c = BundledSQLiteDriver().open(tmp.absolutePath)
             val v = c.prepare("SELECT value FROM meta WHERE key='built_at_utc'").use { st ->
                 if (st.step()) st.getText(0) else null

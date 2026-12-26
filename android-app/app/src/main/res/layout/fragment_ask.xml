@@ -6,6 +6,32 @@
     android:layout_height="match_parent"
     android:background="@color/ink">
 
+    <!--
+      Whose documents the answers come from, and the way to change it. A line
+      of its own rather than a word in the header: the header already carries
+      four things on a narrow phone, and an answer about the wrong
+      organization is the mistake this line exists to prevent.
+    -->
+    <TextView
+        android:id="@+id/orgSwitch"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/touch_min"
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/gutter"
+        android:paddingEnd="@dimen/gutter"
+        android:textColor="@color/text_secondary"
+        android:textSize="@dimen/type_caption"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone"
+        android:background="?attr/selectableItemBackground"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/messages"
         android:layout_width="0dp"
@@ -16,7 +42,7 @@
         android:paddingTop="@dimen/space_2"
         android:paddingBottom="@dimen/space_4"
         android:scrollbars="none"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/orgSwitch"
         app:layout_constraintBottom_toTopOf="@id/suggestions"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -40,6 +66,7 @@
         app:layout_constraintEnd_toEndOf="parent">
 
         <TextView
+            android:id="@+id/emptyTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/ask_empty_title"
@@ -49,6 +76,7 @@
             android:textColor="@color/text_primary" />
 
         <TextView
+            android:id="@+id/emptyBody"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_3"

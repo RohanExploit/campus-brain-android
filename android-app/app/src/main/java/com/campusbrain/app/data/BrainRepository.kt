@@ -3,12 +3,15 @@ package com.campusbrain.app.data
 import android.content.Context
 import android.util.Log
 import com.campusbrain.app.embed.MiniLmEmbedder
+import com.campusbrain.app.pack.OrgPack
+import com.campusbrain.app.pack.PackChoice
 import com.campusbrain.app.retrieval.FtsSearch
 import com.campusbrain.app.retrieval.GraphTraverse
 import com.campusbrain.app.retrieval.HybridSearch
 import com.campusbrain.app.retrieval.LikeSearch
 import com.campusbrain.app.retrieval.QueryEmbedder
 import com.campusbrain.app.retrieval.QueryRouter
+import com.campusbrain.app.retrieval.RecordsEngine
 import com.campusbrain.app.retrieval.RoutePrototypes
 import com.campusbrain.app.retrieval.TabularQueries
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,16 +43,56 @@ class BrainRepository private constructor(
      * rather than by being absent, so the UI has one code path.
      */
     val ingest: DocumentIngest,
+    /** Whose corpus this is. */
+    val pack: OrgPack = OrgPack.college,
 ) {
     companion object {
         private val _state = MutableStateFlow<InitState>(InitState.Loading)
         val state: StateFlow<InitState> = _state
 
+        /**
+         * Every organization opened since the app started. Switching back is
+         * instant, and an answer still being worked out against the previous
+         * one never has its database closed underneath it.
+         */
+        private val opened = HashMap<String, BrainRepository>()
+
         /** Call on a background dispatcher. Safe to call more than once. */
+        @Synchronized
         fun init(context: Context, embedder: QueryEmbedder? = null) {
             if (_state.value is InitState.Ready) return
-            _state.value = try {
-                val db = BrainDb.open(context)
+            val chosen = PackChoice.current(context)
+            val first = open(context, chosen, embedder)
+            // Whatever goes wrong with an added organization, the college the
+            // app shipped with still opens.
+            _state.value = if (first is InitState.Failed && chosen !== OrgPack.college) {
+                open(context, OrgPack.college, embedder)
+            } else first
+        }
+
+        /**
+         * Answers for another organization from the next question on. The
+         * choice is remembered only once its corpus has opened, so a pack that
+         * cannot open never locks the app out of the one that can.
+         *
+         * Call on a background dispatcher. Returns false, and leaves everything
+         * as it was, when the corpus will not open.
+         */
+        @Synchronized
+        fun switchTo(context: Context, pack: OrgPack): Boolean {
+            val current = _state.value as? InitState.Ready
+            if (current?.repo?.pack?.id == pack.id) return true
+            val next = opened[pack.id]?.let { InitState.Ready(it) }
+                ?: open(context, pack, current?.repo?.embedder)
+            if (next !is InitState.Ready) return false
+            PackChoice.remember(context, pack)
+            _state.value = next
+            return true
+        }
+
+        private fun open(context: Context, pack: OrgPack, embedder: QueryEmbedder?): InitState {
+            return try {
+                val db = BrainDb.open(context, pack.corpusAsset)
                 // Null when the 86MB model is absent or the session will not
                 // start. Everything below degrades rather than fails: FTS5-only
                 // retrieval, and no prototype stage, which is what the backend
@@ -63,7 +106,7 @@ class BrainRepository private constructor(
                 // state, not a failure: everything below falls back to the
                 // bundled corpus alone, which is exactly the app as it was
                 // before ingestion existed.
-                val userDb = UserCorpusDb.openOrCreate(context)
+                val userDb = UserCorpusDb.openOrCreate(context, pack.userCorpusFile)
                 val userArms = userDb?.let {
                     HybridSearch.UserArms(
                         fts = FtsSearch(it.conn),
@@ -76,9 +119,10 @@ class BrainRepository private constructor(
                 val hybrid = HybridSearch(db, fts, like, vectors, embed, userArms)
                 val graph = GraphTraverse(db).also { it.warm() }
                 val tabular = TabularQueries(db)
-                val prototypes = if (embed?.isReady == true) RoutePrototypes.create(embed) else null
+                val prototypes = if (embed?.isReady == true && pack.meaningRoutes) RoutePrototypes.create(embed) else null
                 val router = QueryRouter(db, hybrid, tabular, graph, prototypes,
-                    cloud = com.campusbrain.app.answer.CloudAnswer(context))
+                    cloud = if (pack.cloudAnswers) com.campusbrain.app.answer.CloudAnswer(context) else null,
+                    pack = pack, records = RecordsEngine.forPack(pack, db, tabular))
                 if (embed?.isReady == true) vectors.warm()
 
                 val ingest = DocumentIngest(
@@ -100,13 +144,14 @@ class BrainRepository private constructor(
 
                 Log.i(
                     TAG,
-                    "repository ready: fts=${fts.available} vectors=${embed?.isReady == true} " +
+                    "repository ready: pack=${pack.id} fts=${fts.available} vectors=${embed?.isReady == true} " +
                         "prototypes=${prototypes != null} edges=${graph.edgeCount} " +
                         "user_chunks=${userDb?.chunkCount ?: -1}"
                 )
                 InitState.Ready(
                     BrainRepository(db, router, tabular, DocsRepository(db, userDb), fts,
-                        vectorReady = embed?.isReady == true, embedder = embed, ingest = ingest)
+                        vectorReady = embed?.isReady == true, embedder = embed, ingest = ingest, pack = pack)
+                        .also { opened[pack.id] = it }
                 )
             } catch (e: BrainDbMissingException) {
                 InitState.Failed(e.message ?: "corpus missing")

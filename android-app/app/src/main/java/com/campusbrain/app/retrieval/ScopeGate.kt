@@ -1,5 +1,7 @@
 package com.campusbrain.app.retrieval
 
+import com.campusbrain.app.pack.OrgPack
+
 /**
  * Refuses student-record questions that are about somebody else's institution.
  *
@@ -14,31 +16,42 @@ package com.campusbrain.app.retrieval
  * mentions Oxford is perfectly answerable — the corpus contains research papers
  * that cite other institutions — but a *student record* question about another
  * institution is unanswerable by construction, not merely unanswered.
+ *
+ * This is the college's gate. The rule itself is [Scope], and the names are in
+ * the college pack.
  */
 object ScopeGate {
+    private val scope: Scope get() = OrgPack.college.scope
 
+    /** What was named, or null when the question is about this college. */
+    fun foreignInstitution(rawQuery: String): String? = scope.foreign(rawQuery)
+
+    fun refusal(institution: String): String = scope.refusal(institution)
+}
+
+/**
+ * Whose records these are, and what a question about somebody else's looks
+ * like. The names come from the pack.
+ */
+class Scope(
     /**
-     * This corpus is KRIET, affiliated to Dr. Babasaheb Ambedkar Technological
-     * University. Counted in the shipped bundle: KRIET 136 mentions, DBATU 65.
-     * Naming either is naming *us*, not a foreign institution.
+     * Names for *us*. Naming one settles the question: in the college pack
+     * these are the college (136 mentions in the shipped bundle) and the
+     * university it is affiliated to (65).
      */
-    private val OWN = listOf(
-        "kriet", "dbatu",
-        "babasaheb ambedkar technological university",
-        "konkan ratna",
-    )
-
+    private val own: List<String>,
+    otherNames: List<String>,
+    otherKinds: List<String>,
+    private val refusalText: String,
+) {
     /**
      * Institutions distinctive enough that a bare mention settles the question.
      * Word-boundary matched, so "mit" cannot fire inside "admit" or "submit" —
      * a plain `contains` here would refuse half the admissions questions in the
      * corpus.
      */
-    private val FOREIGN = Regex(
-        "\\b(iit|nit|iiit|iim|aiims|bits|vit|nift|nlu|jnu|coep|vjti|spit|mit|" +
-            "harvard|stanford|oxford|cambridge|berkeley|caltech)\\b",
-        RegexOption.IGNORE_CASE,
-    )
+    private val named: Regex? = otherNames.takeIf { it.isNotEmpty() }
+        ?.let { Regex("\\b(" + it.joinToString("|") + ")\\b", RegexOption.IGNORE_CASE) }
 
     /**
      * A named institution in the general case: some capitalised words followed
@@ -46,23 +59,28 @@ object ScopeGate {
      * one, because capitalisation is the only signal that "Pune University" is
      * a name while "the university" is not.
      */
-    private val NAMED_INSTITUTION = Regex(
-        "\\b([A-Z][A-Za-z.&]*(?:\\s+[A-Z][A-Za-z.&]*){0,4})\\s+" +
-            "(University|College|Institute|Vidyapeeth|Polytechnic|Academy|School)\\b",
-    )
+    private val qualified: Regex? = otherKinds.takeIf { it.isNotEmpty() }?.let {
+        Regex(
+            "\\b([A-Z][A-Za-z.&]*(?:\\s+[A-Z][A-Za-z.&]*){0,4})\\s+" +
+                "(" + it.joinToString("|") + ")\\b",
+        )
+    }
 
-    /** What was named, or null when the question is about this college. */
-    fun foreignInstitution(rawQuery: String): String? {
+    /** Is [word] part of one of our own names? */
+    fun isOwn(word: String): Boolean = own.any { it.split(' ').contains(word) }
+
+    /** What was named, or null when the question is about this organization. */
+    fun foreign(rawQuery: String): String? {
         val q = rawQuery.lowercase()
-        if (OWN.any { q.contains(it) }) return null
+        if (own.any { q.contains(it) }) return null
 
-        FOREIGN.find(rawQuery)?.let { return it.value.uppercase() }
+        named?.find(rawQuery)?.let { return it.value.uppercase() }
 
-        NAMED_INSTITUTION.find(rawQuery)?.let { m ->
+        qualified?.find(rawQuery)?.let { m ->
             val name = m.value.trim()
-            // "Technological University" on its own is how the corpus refers to
-            // the parent body; only a *qualified* name is foreign.
-            if (OWN.any { name.lowercase().contains(it) }) return null
+            // "Technological University" on its own is how the college corpus
+            // refers to the parent body; only a *qualified* name is foreign.
+            if (own.any { name.lowercase().contains(it) }) return null
             if (m.groupValues[1].split(Regex("\\s+")).all { it.length <= 3 }) return null
             return name
         }
@@ -70,11 +88,9 @@ object ScopeGate {
     }
 
     /**
-     * The refusal text. Names the institution back so the student can see the
+     * The refusal text. Names the institution back so the reader can see the
      * app understood the question and is declining on scope, not failing to
      * parse — an unexplained "I don't know" reads as breakage.
      */
-    fun refusal(institution: String): String =
-        "This app only holds records for this college, so it cannot answer questions " +
-            "about students at $institution."
+    fun refusal(name: String): String = refusalText.replace("{name}", name)
 }

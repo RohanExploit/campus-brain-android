@@ -23,6 +23,32 @@ Problem, approach and measured results: **[`docs/OVERVIEW.md`](docs/OVERVIEW.md)
 
 ---
 
+## What's new (December 2026)
+
+**One Android app now answers for more than one organization.** Everything special to an
+organization lives in a *pack*, so adding one takes documents and a settings file, not new
+Kotlin code.
+
+| Change | What it does |
+|---|---|
+| **Switch between organizations** | A line on the Ask tab says who the app is answering for. Tap it to change. The choice is remembered, and each organization keeps its own data and imported documents. |
+| **Pack format** | One settings file, one data file and an optional records table. [`docs/packs.md`](docs/packs.md) explains how to add one, and `scripts/build_pack.py` builds the data file. |
+| **College pack** | The college's names, topic words, grade scale and records table settings moved out of the code. `brain.db` is byte for byte the same. |
+| **Company pack** | Jalvetra Pumps, an invented company: 20 documents, a 27-row stock table and 50 test questions. |
+| **Attendance fix** | "What is the minimum attendance percentage?" now gets the policy's 75% rule. It used to get a sentence about condonation. |
+| **Meaning search in the checks** | `vocab.txt` was missing, so the Android checks on GitHub searched by keyword only. They now use meaning search too. |
+
+How it was checked:
+
+| Check | Result |
+|---|---|
+| Recorded college answers, before and after | 684 of 685 unchanged. The other one is the attendance fix. |
+| Company questions | 42 of 50 right: documents 18 of 25, stock table 15 of 15, refusals 9 of 10 |
+| Android 11 virtual phone | Opened, answered for both, switched both ways and kept the choice after a restart (run before the attendance fix) |
+| Real phone | Not tested yet |
+
+---
+
 ## The problem
 
 A student's own record is the one document they cannot get an answer out of. Today that

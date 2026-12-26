@@ -587,8 +587,8 @@ class UserCorpusDb private constructor(
         private const val PRAGMA_BUSY_TIMEOUT = "PRAGMA busy_timeout = 5000"
 
         /** Null when the file cannot be opened or created, which is survivable. */
-        fun openOrCreate(context: Context): UserCorpusDb? = try {
-            val file = File(context.filesDir, FILE_NAME)
+        fun openOrCreate(context: Context, fileName: String = FILE_NAME): UserCorpusDb? = try {
+            val file = File(context.filesDir, fileName)
             val conn = BundledSQLiteDriver().open(file.absolutePath)
             // Same driver as the bundle, so FTS5 and the porter tokenizer are
             // present here too. The platform's android.database.sqlite has no
