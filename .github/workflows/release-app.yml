@@ -1,0 +1,172 @@
+name: Release the Android app
+
+# Every change to the app that reaches main becomes a new version on the release
+# page: tested, built, opened on a virtual phone, signed, then published.
+#
+# Signing needs four repository secrets, listed in docs/releases.md. Until they
+# exist the run still builds and checks the app but publishes nothing: a build
+# signed with a throwaway key could never be updated by the next one.
+#
+# On a pull request that touches this workflow it is a rehearsal: same build and
+# same phone check, nothing signed or published.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/release-app.yml'
+  pull_request:
+    paths:
+      - '.github/workflows/release-app.yml'
+      - 'scripts/check_apk.sh'
+      - 'scripts/phone_check.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-app-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  VERSION_NAME: 1.1.${{ github.run_number }}
+
+jobs:
+  build:
+    name: Test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Fatal here, unlike in android-app.yml: a release without the model would
+      # quietly search by keyword only.
+      - name: Fetch the search model
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dir=android-app/app/src/main/assets/minilm
+          gh release download assets-v1 --repo "$GITHUB_REPOSITORY" --pattern model.onnx --dir "$dir" --clobber
+          echo "274dae96d84b2708264c154f62fbfd420c9279530e12558d9a37a8e7068c9318  $dir/model.onnx" | sha256sum -c
+
+      # versionCode starts at 100 so it is above every build made by hand.
+      - name: Tests and release build
+        working-directory: android-app
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest :app:assembleRelease --console=plain --no-daemon \
+            -PappVersionCode=$((100 + GITHUB_RUN_NUMBER)) -PappVersionName="$VERSION_NAME"
+
+      - name: Check what is inside the app file
+        run: |
+          cp android-app/app/build/outputs/apk/release/app-release.apk company-brain.apk
+          scripts/check_apk.sh company-brain.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: company-brain-apk
+          path: company-brain.apk
+          retention-days: 14
+
+  phone:
+    name: Open it on a virtual phone
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: company-brain-apk
+      # Android 11's x86_64 image also runs arm64 apps, so this is the same file
+      # that gets released, not a special emulator build.
+      - name: Start Android 11
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          for d in cmdline-tools/latest/bin emulator platform-tools; do echo "$ANDROID_HOME/$d" >> "$GITHUB_PATH"; done
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH
+          # Without this the emulator looks for the device in another folder than
+          # the one avdmanager writes to, and never starts.
+          export ANDROID_AVD_HOME=$HOME/.android/avd
+          mkdir -p "$ANDROID_AVD_HOME"
+          img="system-images;android-30;google_apis;x86_64"
+          sdkmanager "$img" emulator platform-tools </dev/null | tail -3
+          echo no | avdmanager create avd -n phone -k "$img" -d pixel_4 --force
+          nohup emulator -avd phone -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim \
+            -memory 4096 -partition-size 6000 > /tmp/emulator.log 2>&1 &
+          sleep 8
+          pgrep -f 'avd phone' > /dev/null || { cat /tmp/emulator.log; exit 1; }
+          timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - name: Install, open, ask
+        run: python3 -u scripts/phone_check.py company-brain.apk phone-shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-shots
+          path: phone-shots
+          if-no-files-found: ignore
+
+  publish:
+    name: Sign and publish
+    needs: [build, phone]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: company-brain-apk
+
+      # Signed here rather than in Gradle so the key never sits next to build
+      # plugins and libraries.
+      - name: Sign
+        id: sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KS_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::warning title=Not published::The signing secrets are not set. See docs/releases.md."
+            exit 0
+          fi
+          ks=$RUNNER_TEMP/upload.jks
+          trap 'rm -f "$ks"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$ks"
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          apk=company-brain-$VERSION_NAME.apk
+          "$signer" sign --ks "$ks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KS_PASS --key-pass env:KEY_PASS \
+            --out "$apk" company-brain.apk
+          "$signer" verify --print-certs "$apk" | tee cert.txt
+          scripts/check_apk.sh "$apk"
+          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+
+      - name: Publish
+        if: steps.sign.outputs.apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK: ${{ steps.sign.outputs.apk }}
+        run: |
+          {
+            echo "Built from \`${GITHUB_SHA::7}\`. For phones with Android 8.0 or newer and a 64-bit ARM processor."
+            echo
+            echo "**Install:** download \`$APK\` below, open it on the phone and allow installs from your browser when Android asks. It installs over any earlier version signed with the same key."
+            echo
+            echo "**Checked:** the full test suite, and one college and one company question on an Android 11 virtual phone in airplane mode."
+            echo
+            echo "**Signing key:** $(grep -m1 'SHA-256' cert.txt | sed 's/.*digest: /SHA-256 /')"
+          } > notes.md
+          gh release create "v$VERSION_NAME" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Company Brain $VERSION_NAME" --notes-file notes.md --generate-notes --latest
