@@ -526,7 +526,10 @@ object AnswerCheck {
             if (!coversQuestion(q, chunk, vocabulary)) return@forEachIndexed
             for (sentence in sentencesOf(chunk.content)) {
                 val lower = sentence.lowercase()
-                val hits = q.terms.count { mentions(lower, it) }
+                // "75%" is a percentage, though it does not spell the word.
+                val hits = q.terms.count {
+                    mentions(lower, it) || (wantsFloor && it in PERCENT_WORDS && '%' in lower)
+                }
                 if (hits < required) continue
                 if (!satisfiesShape(q, lower)) continue
                 // Topic coverage dominates. Then, for a question asking what
@@ -852,6 +855,8 @@ object AnswerCheck {
             """|\bneed(?:ed)?\b|\bnot\s+less\s+than\b""",
         RegexOption.IGNORE_CASE
     )
+
+    private val PERCENT_WORDS = setOf("percentage", "percent")
 
     private val CEILING_WORD =
         Regex("""\bmaximum\b|\bat\s+most\b|\bno\s+more\s+than\b""", RegexOption.IGNORE_CASE)
