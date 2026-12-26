@@ -55,14 +55,28 @@ something and that is the thing to fix.
 Describes one table. The app turns a question into a SELECT from this
 description, and every figure it states is computed.
 
-- **`item`**: what a row is about, and what people call it.
+- **`item`**: what a row is about, and what people call it. `unit_words` are the
+  names that mean the things and not the kinds of them: "how many pumps" is a
+  number of units, "how many products" is not.
 - **`columns`**: `name` columns match by their opening words ("Khet" finds all
   three Khet pumps), `code` and `group` columns match whole values, and `number`
   columns are figures. `adds_up` says whether a total means anything: stock does,
   a price does not. `sql` makes a computed column, like stock value.
-- **`conditions`**: named states, such as "out of stock".
+  `aliases` lists what else people call a value ("Home" is also "domestic"), and
+  `row_words` are words for one row's figure and not a total ("pile").
+- **`conditions`**: named states, such as "out of stock" or "exactly at the
+  reorder level". The longest phrase wins, and articles inside a phrase may be
+  left out or added.
 - **`not_held`**: what people will ask that this table cannot answer. It says so
   instead of answering something nearby.
+- **`plain`**: words that say nothing in a question here, such as "catalogue".
+
+From that it reads totals, counts, averages, rankings ("second cheapest", "the
+most stocked in each warehouse"), two things side by side, ranges, exclusions,
+codes, and two figures about one product. A near spelling is accepted for a word
+nothing else explains: one letter dropped, doubled or swapped, or one wrong
+letter in a product's name. A place name with a wrong letter is not accepted,
+because it may be another place.
 
 It answers only when it understood every word. "How many Zorba pumps do we
 have" has a word nobody explained, so it goes to the documents and is not

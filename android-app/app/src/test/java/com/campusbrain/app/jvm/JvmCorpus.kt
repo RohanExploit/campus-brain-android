@@ -1,7 +1,10 @@
 package com.campusbrain.app.jvm
 
 import com.campusbrain.app.data.BrainDb
+import com.campusbrain.app.embed.LineChecker
 import com.campusbrain.app.embed.MiniLmEmbedder
+import com.campusbrain.app.retrieval.AnswerChecker
+import com.campusbrain.app.retrieval.EvidenceReader
 import com.campusbrain.app.retrieval.FtsSearch
 import com.campusbrain.app.retrieval.GraphTraverse
 import com.campusbrain.app.retrieval.HybridSearch
@@ -111,7 +114,7 @@ object JvmCorpus {
         val prototypes = if (embedder?.isReady == true) RoutePrototypes.create(embedder) else null
         if (embedder?.isReady == true) vectors.warm()
         // cloud = null: see the class comment.
-        val router = QueryRouter(db, hybrid, tabular, graph, prototypes)
+        val router = QueryRouter(db, hybrid, tabular, graph, prototypes, reader = reader(db, hybrid, embedder))
 
         println(
             "JvmCorpus ready: fts=${fts.available} vectors=${embedder?.isReady == true} " +
@@ -120,6 +123,17 @@ object JvmCorpus {
         )
         return Pipeline(db, fts, hybrid, tabular, router, embedder, failure)
     }
+
+    /** The line checker, or null when its file is absent. */
+    val checker: AnswerChecker? by lazy {
+        val model = locate("reader/line_checker.onnx")
+        val vocab = locate("minilm/vocab.txt")
+        if (model == null || vocab == null) null else LineChecker.createFrom(model, vocab)
+    }
+
+    /** The evidence reader, wired as `BrainRepository` wires it. */
+    fun reader(db: BrainDb, hybrid: HybridSearch, embedder: QueryEmbedder?): EvidenceReader? =
+        embedder?.takeIf { it.isReady }?.let { EvidenceReader(db, hybrid, it, checker) }
 
     /**
      * Gradle runs unit tests with the module directory as the working dir, but

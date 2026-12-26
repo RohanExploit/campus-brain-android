@@ -97,6 +97,30 @@ life.
 
 ---
 
+
+## The evidence reader (December 2026)
+
+After search and `AnswerComposer`, `EvidenceReader` takes a second look, on the
+phone, at every line of the documents (`EvidenceIndex`: a sentence, a bullet, a
+table row with its column names, a timetable cell with its codes spelled out).
+
+1. A cheap score over all lines picks 36. MiniLM compares each with the
+   question, whole and word by word, and says which 14 are worth reading.
+2. `LineChecker` reads question and line together and gives one number.
+   See [line-checker.md](line-checker.md).
+3. `QueryRouter.settle` decides. The older rules' line stays when the checker
+   rates it as high. A line that is not likely enough is not shown, and the app
+   says that it does not know.
+
+Rules that compute something (`applied`) and everything from the tables are left
+alone. A line that cannot be an answer of the kind asked for (a price with no
+money in it, semester 5 for semester 7) is passed over. Text that tries to give
+the assistant orders is never indexed. Nothing is generated: every line shown is
+a line of a document.
+
+`QuestionRepair` runs before search: spelling, Hindi, Marathi and mixed
+questions are turned into the documents' English, and the trace says so.
+
 ## 2. `retrieval/`
 
 ### `QueryRouter`

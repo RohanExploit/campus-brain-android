@@ -1,0 +1,70 @@
+# Everyday words that mean the same thing in a notice. One group per line.
+leave holiday vacation break absence off
+salary pay wage payslip payroll income stipend package ctc lpa
+boss manager supervisor superior
+quit resign leaving resignation notice exit
+warranty guarantee covered cover
+vendor supplier seller
+bill invoice receipt
+freight transport shipping delivery courier dispatch
+fee charge price cost rate rent amount pay money rupee paisa fare tariff
+fine penalty late overdue
+start begin commence open opening reopen
+end finish close closing closes last deadline due
+deadline last due closes
+alumni passed graduate senior
+faculty teacher professor lecturer sir madam teach class
+exam paper test examination assessment
+room venue hall place where
+register sign signup enrol enroll apply join registration application enrolment enrollment
+job placement recruit hire hiring drive company recruitment
+phone call dial number contact helpline ring extension mobile
+bedroom bhk
+allowance reimbursement reimburse refund repay
+buy purchase order procurement
+sick ill illness fever unwell medical health
+wfh remote home
+complaint grievance complain report raise
+laptop computer
+repair fix service technician mechanic engineer
+broken faulty damaged defective broke fault defect
+return replace replacement exchange
+guest visitor visiting relative friend
+pet dog cat animal
+car vehicle bike scooter motorcycle two-wheeler
+gym fitness treadmill workout
+doctor physician clinic appointment consultation
+child kid children baby son daughter
+wife husband spouse family member
+lift elevator
+rubbish garbage waste trash
+electricity power current voltage
+noise loud quiet music
+daily everyday day
+monthly month
+yearly annual year annually
+head lead leads chief incharge principal
+allowed permitted allow permission may can
+mandatory compulsory required must need
+documents papers certificate proof
+scholarship grant freeship
+cgpa gpa marks grade score cutoff
+attendance present absent
+library book
+hostel dorm accommodation mess
+bus transport pass route
+fest festival event function celebration
+lecture class session talk
+convocation graduation degree gown
+overtime extra
+supplier supplies vendor
+rebate discount margin commission
+instalment emi installment
+borrow loan advance issue
+password login credential
+theft stolen lost missing
+accident injury hurt injured
+fire burning alarm evacuate
+length long duration
+maximum max most limit highest upto
+minimum min least lowest atleast

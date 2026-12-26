@@ -107,6 +107,10 @@
         "items",
         "pump",
         "pumps"
+      ],
+      "unit_words": [
+        "pump",
+        "pumps"
       ]
     },
     "columns": [
@@ -116,7 +120,19 @@
       },
       {
         "name": "sku",
-        "type": "code"
+        "type": "code",
+        "words": [
+          "sku",
+          "skus",
+          "code",
+          "codes",
+          "product code",
+          "item code",
+          "model code",
+          "stock code"
+        ],
+        "one": "code",
+        "many": "codes"
       },
       {
         "name": "category",
@@ -127,8 +143,35 @@
           "category",
           "categories",
           "product type",
-          "product types"
-        ]
+          "product types",
+          "product category",
+          "segment",
+          "segments",
+          "product line",
+          "product lines"
+        ],
+        "aliases": {
+          "Home": [
+            "domestic",
+            "household",
+            "residential"
+          ],
+          "Farm": [
+            "farming",
+            "agricultural",
+            "agriculture",
+            "irrigation"
+          ],
+          "Borewell": [
+            "bore well",
+            "tubewell",
+            "submersible"
+          ],
+          "Industrial": [
+            "industry",
+            "factory use"
+          ]
+        }
       },
       {
         "name": "warehouse",
@@ -141,7 +184,18 @@
           "depot",
           "depots",
           "godown",
-          "godowns"
+          "godowns",
+          "site",
+          "sites",
+          "location",
+          "locations",
+          "place",
+          "places",
+          "city",
+          "cities",
+          "stockyard",
+          "branch",
+          "branches"
         ],
         "place": true
       },
@@ -162,7 +216,26 @@
           "left",
           "do we have",
           "have we got",
-          "on hand"
+          "on hand",
+          "inventory",
+          "qty",
+          "quantities",
+          "stocked",
+          "instock",
+          "stock level",
+          "stock levels",
+          "stock count",
+          "pump count",
+          "pile",
+          "heap",
+          "stockpile",
+          "availability"
+        ],
+        "row_words": [
+          "pile",
+          "heap",
+          "stockpile",
+          "single entry"
         ]
       },
       {
@@ -174,7 +247,31 @@
         "words": [
           "reorder level",
           "reorder levels",
-          "reorder point"
+          "reorder point",
+          "reorder points",
+          "reorder threshold",
+          "reorder limit",
+          "reorder quantity",
+          "reorder stock",
+          "re order level",
+          "re order point",
+          "minimum stock level",
+          "minimum level",
+          "safety stock",
+          "at what quantity should we reorder",
+          "at what stock should we reorder",
+          "at what level should we reorder",
+          "at what stock level should we reorder",
+          "at what point should we reorder",
+          "at what quantity do we reorder",
+          "at what stock do we reorder",
+          "at what level do we reorder",
+          "at what stock level do we reorder",
+          "at what point do we reorder",
+          "when should we reorder",
+          "when do we reorder",
+          "when to reorder",
+          "how low before we reorder"
         ]
       },
       {
@@ -190,9 +287,18 @@
           "cost",
           "costs",
           "cheap",
-          "cheaper",
           "expensive",
-          "costly"
+          "costly",
+          "rate",
+          "rates",
+          "mrp",
+          "unit price",
+          "selling price",
+          "sale price",
+          "price tag",
+          "list price",
+          "costing",
+          "pricing"
         ]
       },
       {
@@ -208,7 +314,21 @@
           "value of stock",
           "value of our stock",
           "worth",
-          "value"
+          "value",
+          "values",
+          "valued",
+          "stock worth",
+          "inventory value",
+          "value of inventory",
+          "worth of stock",
+          "cost of stock",
+          "price of stock",
+          "money tied up",
+          "money locked up",
+          "money sitting",
+          "valuation",
+          "inventory worth",
+          "worth of inventory"
         ]
       }
     ],
@@ -218,7 +338,26 @@
           "out of stock",
           "zero stock",
           "no stock",
-          "sold out"
+          "sold out",
+          "stock out",
+          "stock outs",
+          "stockout",
+          "stockouts",
+          "ran out",
+          "run out",
+          "not in stock",
+          "not available",
+          "unavailable",
+          "none left",
+          "none in stock",
+          "nothing left",
+          "finished",
+          "nil stock",
+          "zero units",
+          "zero quantity",
+          "quantity zero",
+          "stock zero",
+          "stock is zero"
         ],
         "sql": "quantity = 0",
         "label": "out of stock"
@@ -239,10 +378,171 @@
           "running low",
           "low on stock",
           "low stock",
-          "low in stock"
+          "low in stock",
+          "below reorder",
+          "below the reorder point",
+          "under the reorder point",
+          "below reorder point",
+          "less than reorder level",
+          "lower than reorder level",
+          "fallen below reorder level",
+          "short of reorder level",
+          "needing reorder",
+          "need reorder",
+          "needs reorder",
+          "need a reorder",
+          "needs a reorder",
+          "need to reorder",
+          "needs to reorder",
+          "should we reorder",
+          "should be reordered",
+          "must be reordered",
+          "have to reorder",
+          "has to be reordered",
+          "due for reorder",
+          "due for reordering",
+          "need restocking",
+          "needs restocking",
+          "need to be restocked",
+          "needs to be restocked",
+          "need to restock",
+          "should be restocked",
+          "should we restock",
+          "to restock",
+          "stock is low",
+          "stock low",
+          "low quantity",
+          "below reorder levels",
+          "below reorder limit",
+          "under reorder levels",
+          "under reorder point",
+          "under reorder limit",
+          "less than reorder levels",
+          "less than reorder point",
+          "less than reorder limit",
+          "lower than reorder levels",
+          "lower than reorder point",
+          "lower than reorder limit",
+          "beneath reorder level",
+          "beneath reorder levels",
+          "beneath reorder point",
+          "beneath reorder limit",
+          "short of reorder levels",
+          "short of reorder point",
+          "short of reorder limit",
+          "should i reorder",
+          "do i reorder",
+          "do we reorder",
+          "need to order"
         ],
         "sql": "quantity < reorder_level",
         "label": "below the reorder level"
+      },
+      {
+        "words": [
+          "at reorder level",
+          "at reorder levels",
+          "at reorder point",
+          "at reorder limit",
+          "exactly at reorder level",
+          "exactly at reorder levels",
+          "exactly at reorder point",
+          "exactly at reorder limit",
+          "equal to reorder level",
+          "equal to reorder levels",
+          "equal to reorder point",
+          "equal to reorder limit",
+          "equals reorder level",
+          "equals reorder levels",
+          "equals reorder point",
+          "equals reorder limit",
+          "same as reorder level",
+          "same as reorder levels",
+          "same as reorder point",
+          "same as reorder limit",
+          "right at reorder level",
+          "right at reorder levels",
+          "right at reorder point",
+          "right at reorder limit",
+          "just at reorder level",
+          "just at reorder levels",
+          "just at reorder point",
+          "just at reorder limit",
+          "on reorder level",
+          "on reorder levels",
+          "on reorder point",
+          "on reorder limit",
+          "exactly on reorder level",
+          "exactly on reorder levels",
+          "exactly on reorder point",
+          "exactly on reorder limit",
+          "reached reorder level",
+          "hit reorder level",
+          "reached reorder point",
+          "hit reorder point"
+        ],
+        "sql": "quantity = reorder_level",
+        "label": "exactly at the reorder level"
+      },
+      {
+        "words": [
+          "at or below reorder level",
+          "at or below reorder levels",
+          "at or below reorder point",
+          "at or below reorder limit",
+          "at or under reorder level",
+          "at or under reorder levels",
+          "at or under reorder point",
+          "at or under reorder limit",
+          "below or at reorder level",
+          "below or at reorder levels",
+          "below or at reorder point",
+          "below or at reorder limit",
+          "under or at reorder level",
+          "under or at reorder levels",
+          "under or at reorder point",
+          "under or at reorder limit",
+          "not above reorder level",
+          "not above reorder levels",
+          "not above reorder point",
+          "not above reorder limit",
+          "at or less than reorder level",
+          "at or less than reorder levels",
+          "at or less than reorder point",
+          "at or less than reorder limit",
+          "below or equal to reorder level",
+          "below or equal to reorder levels",
+          "below or equal to reorder point",
+          "below or equal to reorder limit",
+          "less than or equal to reorder level",
+          "less than or equal to reorder levels",
+          "less than or equal to reorder point",
+          "less than or equal to reorder limit"
+        ],
+        "sql": "quantity <= reorder_level",
+        "label": "at or below the reorder level"
+      },
+      {
+        "words": [
+          "above reorder level",
+          "above reorder levels",
+          "above reorder point",
+          "above reorder limit",
+          "over reorder level",
+          "over reorder levels",
+          "over reorder point",
+          "over reorder limit",
+          "more than reorder level",
+          "more than reorder levels",
+          "more than reorder point",
+          "more than reorder limit",
+          "higher than reorder level",
+          "higher than reorder levels",
+          "higher than reorder point",
+          "higher than reorder limit"
+        ],
+        "sql": "quantity > reorder_level",
+        "label": "above the reorder level"
       }
     ],
     "not_held": [
@@ -250,7 +550,18 @@
         "words": [
           "sold",
           "sales",
-          "revenue"
+          "revenue",
+          "sell last",
+          "sale",
+          "selling",
+          "best seller",
+          "best sellers",
+          "best selling",
+          "fastest selling",
+          "turnover",
+          "profit",
+          "profits",
+          "bought"
         ],
         "label": "sales"
       },
@@ -259,7 +570,16 @@
           "last month",
           "last year",
           "last week",
-          "yesterday"
+          "yesterday",
+          "last quarter",
+          "this month",
+          "this week",
+          "this year",
+          "previous month",
+          "previous year",
+          "last time",
+          "ago",
+          "earlier"
         ],
         "label": "past dates, only the current stock"
       },
@@ -269,7 +589,46 @@
           "suppliers"
         ],
         "label": "suppliers"
+      },
+      {
+        "words": [
+          "next month",
+          "next week",
+          "next year",
+          "next quarter",
+          "tomorrow",
+          "forecast",
+          "arriving",
+          "incoming",
+          "on the way",
+          "in transit",
+          "expected"
+        ],
+        "label": "what is coming, only the current stock"
+      },
+      {
+        "words": [
+          "reserved",
+          "booked",
+          "damaged",
+          "defective",
+          "faulty"
+        ],
+        "label": "which units are reserved or damaged"
       }
+    ],
+    "plain": [
+      "range",
+      "catalogue",
+      "catalog",
+      "lineup",
+      "portfolio",
+      "company",
+      "stock list",
+      "stock sheet",
+      "stock register",
+      "position",
+      "status"
     ]
   },
   "ui": {
