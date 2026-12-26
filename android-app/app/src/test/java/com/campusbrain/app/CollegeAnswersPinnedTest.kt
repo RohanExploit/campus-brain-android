@@ -18,10 +18,14 @@ import java.security.MessageDigest
  * refactor that changes one of these has changed behaviour, whatever it was
  * meant to do.
  *
- * `answers.tsv` was recorded from the code on `main` at 65940d4, before any
- * rule moved. Do not re-record it to make a refactor pass. Re-record it only
+ * `answers.tsv` was first recorded from the code on `main` at 65940d4, before any
+ * rule moved, and again in December 2026 when the evidence reader came in. Do not re-record it to make a refactor pass. Re-record it only
  * when an answer is MEANT to change, in the commit that changes it, and read
  * the diff of the two transcripts first.
+ *
+ * A question has two rows where two lines score all but the same and the last
+ * decimals, which differ between processors, decide. Either is accepted. Add a
+ * row only after reading both answers.
  *
  * Digests rather than text because the answers include student rows, and one
  * committed copy of those is enough. The full transcript is written to
@@ -57,12 +61,12 @@ class CollegeAnswersPinnedTest {
 
         val pinned = resource("college/answers.tsv")
         assertTrue("answers.tsv is missing; the recorded run is in ${out.absolutePath}", pinned != null)
-        val before = pinned!!.lines().filter { it.isNotEmpty() }.associate { line ->
+        val before = pinned!!.lines().filter { it.isNotEmpty() }.map { line ->
             val c = line.split("\t", limit = 5)
             c[4] to Pin(c[0], c[1], c[2], c[3])
-        }
+        }.groupBy({ it.first }, { it.second })
         assertEquals("the question list and the recorded answers differ", questions.toSet(), before.keys)
-        val changed = questions.filter { before[it] != now[it] }
+        val changed = questions.filter { now[it] !in before.getValue(it) }
         println("COLLEGE ANSWERS: ${questions.size - changed.size}/${questions.size} unchanged")
         assertTrue(
             "${changed.size} of ${questions.size} college answers changed:\n" +
