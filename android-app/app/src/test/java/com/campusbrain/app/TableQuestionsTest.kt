@@ -148,7 +148,6 @@ class TableQuestionsTest {
         "stock price of Jalvetra",
         "what is the biggest pump",
         "what is the difference between Dhara 50 and Dhara 100",
-        "नाशिक stock",
     )
 
     /** The engine has not been told what a pump is. A shelf of books, in a

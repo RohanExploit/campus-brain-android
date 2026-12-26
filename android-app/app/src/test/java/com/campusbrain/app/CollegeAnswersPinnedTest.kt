@@ -78,7 +78,7 @@ class CollegeAnswersPinnedTest {
         r.trace.forEach { (k, v) ->
             // The cosine is printed to two decimals and differs in the last bit
             // between processors. The route it produced is pinned separately.
-            append("T ").append(k).append(" = ").append(v.replace(COSINE, "cosine")).append('\n')
+            append("T ").append(k).append(" = ").append(v.replace(COSINE, "cosine").replace(SURENESS, "")).append('\n')
         }
     }
 
@@ -90,6 +90,7 @@ class CollegeAnswersPinnedTest {
         javaClass.classLoader!!.getResourceAsStream(path)?.bufferedReader()?.use { it.readText() }
 
     private companion object {
+        val SURENESS = Regex(""" \(\d\.\d\d\)$""")
         val COSINE = Regex("""cosine -?[\d.]+ vs -?[\d.]+""")
     }
 }

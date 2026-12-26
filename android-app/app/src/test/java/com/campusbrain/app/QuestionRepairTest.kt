@@ -6,6 +6,7 @@ import com.campusbrain.app.pack.OrgPack
 import com.campusbrain.app.retrieval.QuestionRepair
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import com.campusbrain.app.retrieval.RepairWords
 import org.junit.Test
 
 /**
@@ -111,11 +112,17 @@ class QuestionRepairTest {
         assertEquals("SLURRY stock nagpur", r.trace.single { it.first == "question_repair" }.second)
     }
 
+    @Test fun `a place written in Devanagari is read from the table`() {
+        val r = JvmPack.router(OrgPack.byId("jalvetra")).answer("नाशिक stock")
+        assertTrue(r.answer, "Nashik" in r.answer && r.answer.any(Char::isDigit))
+    }
+
     /** The pinned college questions that do change, all of them misspelled or Hinglish. */
     @Test fun `pinned college questions pass through`() {
         val questions = javaClass.classLoader!!.getResourceAsStream("college/questions.txt")!!
             .bufferedReader().use { it.readLines() }.filter { it.isNotEmpty() }
-        val changed = questions.filter { q -> JvmCorpus.router.answer(q).trace.any { it.first == "question_repair" } }
+        val repair = RepairWords.build(JvmCorpus.db, JvmCorpus.hybrid, OrgPack.byId(OrgPack.COLLEGE_ID))
+        val changed = questions.filter { q -> repair.repair(q).text != q }
         assertEquals(
             setOf("how many students failedm", "how many studnets failed", "kitni attendance chahiye", "attendance kitni honi chahiye"),
             changed.toSet(),
