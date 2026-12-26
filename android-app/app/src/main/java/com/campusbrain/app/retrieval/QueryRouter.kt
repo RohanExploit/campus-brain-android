@@ -46,14 +46,34 @@ class QueryRouter(
      */
     private val vocabulary by lazy { CorpusWords(db) }
 
+    /**
+     * Rebuilt only when the user's own documents change, which is what the
+     * cheap signature beside it is for.
+     */
+    private var repairer: Pair<String, QuestionRepair>? = null
+
+    @Synchronized
+    private fun repairer(): QuestionRepair {
+        val signature = hybrid.userChunkSignature()
+        repairer?.let { (seen, r) -> if (seen == signature) return r }
+        return RepairWords.build(db, hybrid, pack).also { repairer = signature to it }
+    }
+
     fun answer(rawQuery: String): AnswerResult {
         // Blank input must be rejected BEFORE routing. Left to fall through it
         // matches no rule, lands on TABULAR's roster branch, and prints every
         // student's name on screen. api/main.py:288-291 guards the same way.
-        val query = rawQuery.trim()
-        if (query.isEmpty()) {
+        val typed = rawQuery.trim()
+        if (typed.isEmpty()) {
             return AnswerResult(Route.FACT, pack.messages.blank)
         }
+
+        // The documents, the rules and the search model are all English, so
+        // Hindi, Marathi and misspellings are turned into English first. A
+        // failure here must never cost the question.
+        val repaired = runCatching { repairer().repair(typed) }.getOrNull()
+        val query = repaired?.text ?: typed
+        val repairTrace = if (query == typed) emptyList() else listOf("question_repair" to query)
 
         // A question that is really two questions is split before anything
         // else looks at it. Doing this AFTER template matching would be worse
@@ -63,9 +83,9 @@ class QueryRouter(
         // template answers exactly.
         val parts = CompoundQuestion.split(query)
         if (parts.size > 1) {
-            answerCompound(parts)?.let { return it }
+            answerCompound(parts)?.let { return it.copy(trace = repairTrace + it.trace) }
         }
-        return answerSingle(query, mutableListOf(), allowCloud = true)
+        return answerSingle(query, repairTrace.toMutableList(), allowCloud = true)
     }
 
     /**

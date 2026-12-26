@@ -126,6 +126,20 @@ class HybridSearch(
         val userHits: Int = 0,
     )
 
+    /** Text of the user's own documents, for the question-repair vocabulary. */
+    fun userTexts(): List<String> = userArms?.let { arms ->
+        runCatching { arms.conn.query("SELECT content FROM chunks") { it.getText(0) } }.getOrNull()
+    }.orEmpty()
+
+    /** Changes whenever a document is added or removed. */
+    fun userChunkSignature(): String = userArms?.let { arms ->
+        runCatching {
+            arms.conn.query("SELECT COUNT(*), COALESCE(MAX(id), 0), COALESCE(SUM(id), 0) FROM chunks") {
+                "${it.getLong(0)}/${it.getLong(1)}/${it.getLong(2)}"
+            }.first()
+        }.getOrNull()
+    }.orEmpty()
+
     fun search(queryText: String, topK: Int, perArm: Int = 20): Result {
         val usedLike = !fts.available
         val keyword = mergeKeyword(
