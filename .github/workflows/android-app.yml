@@ -170,6 +170,7 @@ jobs:
         run: |
           cd app/build/reports/jvm-battery 2>/dev/null || exit 0
           grep -hE '^(SCOREBOARD|  MISS)' ./*.txt || true
+          grep -rh -A2 'MINIMUM ATTENDANCE' ../../test-results/testDebugUnitTest/*MinimumAttendance*.xml | cut -c1-900 || true
           if [ -f college-answers.tsv ]; then
             echo '::group::College answer digests'; cat college-answers.tsv; echo '::endgroup::'
           fi

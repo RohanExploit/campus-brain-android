@@ -16,7 +16,7 @@ class MinimumAttendanceTest {
     fun everyWordingGetsThePolicy() {
         val wrong = WORDINGS.map { it to JvmCorpus.router.answer(it).answer }
             .filterNot { (_, a) -> a.contains("minimum of 75% attendance") }
-        wrong.forEach { (q, a) -> println("MINIMUM ATTENDANCE MISS: $q\n  got: $a") }
+        wrong.forEach { (q, a) -> println("MINIMUM ATTENDANCE MISS: $q\n  got: $a\n  trace ${JvmCorpus.router.answer(q).let { r -> r.route.name + " " + r.sources.map { it.docId } + r.trace }}") }
         assertTrue("$wrong", wrong.isEmpty())
     }
 
