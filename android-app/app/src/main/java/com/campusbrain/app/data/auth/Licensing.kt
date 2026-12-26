@@ -2,10 +2,10 @@ package com.campusbrain.app.data.auth
 
 import android.content.Context
 import androidx.sqlite.SQLiteConnection
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import com.campusbrain.app.data.AnalyticsStore
 import com.campusbrain.app.data.QueryLog
+import com.campusbrain.app.data.SharedDatabase
 import com.campusbrain.app.data.UserCorpusDb
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -151,7 +151,7 @@ object Licensing {
 
     private fun openStore(context: Context): LicenseStore? = runCatching {
         val file = File(context.filesDir, UserCorpusDb.FILE_NAME)
-        val connection = BundledSQLiteDriver().open(file.absolutePath)
+        val connection = SharedDatabase.open(file.absolutePath)
         connection.execSQL(EntitlementStore.PRAGMA_BUSY_TIMEOUT)
         conn = connection
         analytics = AnalyticsStore(connection).takeIf { it.ensureSchema() }
