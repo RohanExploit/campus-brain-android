@@ -196,6 +196,7 @@ FACT	false	05b50ecb23058271	28a625a7c79f2e74	how do I renew my bus pass
 LOCAL	false	df2c9b6131853ec8	53447ab8ff218e44	what is the dress code policy
 LOCAL	false	5771d2925f5ed51a	e1ef0cf6d1f7d538	how do I register for convocation
 GLOBAL	false	96bdb4cf7f365a03	f16b117dedb75d53	when is the holiday list published
+GLOBAL	false	5fadcd9487cc2aa0	f16b117dedb75d53	when is the holiday list published
 GLOBAL	true	a82d042f1319d929	0143b099b2d47003	what events are happening this semester
 FACT	false	8f87108087a4ae4b	b989fe05860b24a5	who do I contact for the tech fest
 FACT	false	0eeb0b7431df5379	07784020a0de2bde	how do I join the NSS camp
@@ -308,6 +309,7 @@ LOCAL	true	ee380c017d20f8d0	7f50bf089f1d81ec	Who are the chief patrons of the IC
 LOCAL	false	d5e14fbf932e64d5	568ac185783a247b	Which trust runs DACOE Karad?
 FACT	false	43c002c9f93617a4	2e73f8fb70506bb8	Which college is Rutuja Darekar associated with?
 FACT	false	7d9124101dab983e	7fefaf546c326c00	In which city is Yashoda Technical Campus located?
+FACT	false	8d251a66e45bb058	23314dba65665369	In which city is Yashoda Technical Campus located?
 GLOBAL	true	8e007020c29e0017	cc256436a285c434	What are the main research topics across the documents?
 GLOBAL	true	d67f85708a265a06	cd10cc9060835403	What conferences are mentioned across the document collection?
 GLOBAL	true	e4a6bbd26713eb4c	60afd2464dae782e	Summarize the key themes of the document collection.
@@ -612,6 +614,7 @@ LOCAL	true	61f7504999391105	2f17a8064b7650d2	Which people hold more than one rol
 TABULAR	false	0ec828af4af0254c	aa861267de5651b3	What is the Institute's overall financial health?
 LOCAL	true	5d15af3ee8bb9128	918d136c83061966	Compare the disciplinary escalation paths for ragging versus exam malpractice.
 LOCAL	false	a3e25b8a4fe41613	eb3d5d2bae6cfd49	Which committees exist and who chairs each?
+LOCAL	false	9b0c970f517208d4	87d09f3e2c8f6800	Which committees exist and who chairs each?
 FACT	true	dec83dc3d32722ee	815fb39569552d86	What total research funding did the Institute handle in 2024-25?
 FACT	true	5063de7b1e2f570b	22642ed43b73a352	Which departments are the oldest and which is newest?
 FACT	true	0d57bb9e65195f50	c7c7df4e08f8fa47	What obligations does a faculty member have in a year?
