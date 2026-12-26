@@ -2,7 +2,7 @@ package com.campusbrain.app.ui.welcome
 
 import android.content.Context
 import androidx.sqlite.execSQL
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.campusbrain.app.data.SharedDatabase
 import com.campusbrain.app.data.UserCorpusDb
 import com.campusbrain.app.data.auth.EntitlementStore
 import java.io.File
@@ -47,7 +47,7 @@ object FirstRunGate {
 
     private fun <T> withStore(context: Context, block: (FirstRunStore) -> T): T? = runCatching {
         val file = File(context.filesDir, UserCorpusDb.FILE_NAME)
-        val conn = BundledSQLiteDriver().open(file.absolutePath)
+        val conn = SharedDatabase.open(file.absolutePath)
         // try/finally rather than `use`: Identity closes its connection the
         // same way, and this does not depend on SQLiteConnection's closeable
         // shape staying what it is across an androidx.sqlite bump.

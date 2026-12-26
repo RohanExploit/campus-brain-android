@@ -3,7 +3,6 @@ package com.campusbrain.app.data
 import android.content.Context
 import android.util.Log
 import androidx.sqlite.SQLiteConnection
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import java.io.File
 import java.nio.ByteBuffer
@@ -589,7 +588,7 @@ class UserCorpusDb private constructor(
         /** Null when the file cannot be opened or created, which is survivable. */
         fun openOrCreate(context: Context, fileName: String = FILE_NAME): UserCorpusDb? = try {
             val file = File(context.filesDir, fileName)
-            val conn = BundledSQLiteDriver().open(file.absolutePath)
+            val conn = SharedDatabase.open(file.absolutePath)
             // Same driver as the bundle, so FTS5 and the porter tokenizer are
             // present here too. The platform's android.database.sqlite has no
             // fts5 module at all -- see BrainDb's doc comment.
