@@ -47,6 +47,26 @@ How it was checked:
 | Android 11 virtual phone | Opened, answered for both, switched both ways and kept the choice after a restart (run before the attendance fix) |
 | Real phone | Not tested yet |
 
+### Stress test: better answers, and "I don't know" when that is true
+
+562 new questions were written the way people type on a phone, and 350 of them were locked away until the end. The
+documents, the student records and `brain.db` are unchanged.
+
+| Locked questions (350) | Before | After |
+|---|---|---|
+| Right | 94 | 239 |
+| Wrong | 98 | 46 |
+| "I don't have enough information" though the answer is there | 158 | 65 |
+
+| Change | What it does |
+|---|---|
+| **Line checker** | A small model on the phone reads the question together with each likely line and says whether it answers. It adds 23 MB and writes no text. See [`docs/line-checker.md`](docs/line-checker.md). |
+| **Hindi, Marathi, Hinglish, typos** | Turned into the documents' English before searching, on the phone. |
+| **Table and results questions** | Every condition in the question is read, or the app says which one it could not use. |
+| **Odd files** | 95 of 98 unusual files are now read or refused properly, up from 65. |
+
+Weakest: questions that need two facts at once (14 of 34).
+
 ---
 
 ## The problem
