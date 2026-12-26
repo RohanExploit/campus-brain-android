@@ -12,6 +12,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.nio.charset.Charset
 import java.time.Instant
 import kotlin.coroutines.CoroutineContext
 
@@ -227,14 +229,14 @@ class DocumentIngest internal constructor(
         return withContext(Dispatchers.IO) {
             try {
                 report(0, 0)
-                val name = displayName(uri) ?: "document"
+                val name = FileText.cleanName(displayName(uri))
                 val mime = context.contentResolver.getType(uri) ?: ""
 
-                val bytes = readBytes(uri)
+                val (bytes, size) = readBytes(uri)
                     ?: return@withContext IngestResult.Failed("That file could not be opened.")
-                if (bytes.isEmpty()) return@withContext IngestResult.Failed("That file is empty.")
-                if (bytes.size > MAX_BYTES) return@withContext IngestResult.Failed(
-                    "That file is ${bytes.size / (1024 * 1024)}MB. " +
+                if (size == 0L) return@withContext IngestResult.Failed("That file is empty.")
+                if (size > MAX_BYTES) return@withContext IngestResult.Failed(
+                    "That file is ${megabytes(size)}MB. " +
                         "The limit is ${MAX_BYTES / (1024 * 1024)}MB so indexing stays quick."
                 )
 
@@ -284,8 +286,10 @@ class DocumentIngest internal constructor(
                     report(i + 1, pieces.size)
                 }
 
-                val title = titleFor(name)
                 val docId = store.uniqueDocId(freeDocId(name, store))
+                // From the id, so the second "notes.txt" is listed as
+                // "notes (2)" and the person can tell which one they remove.
+                val title = titleFor(docId)
                 val written = store.write(
                     UserCorpusDb.PendingDocument(
                         docId = docId,
@@ -373,12 +377,25 @@ class DocumentIngest internal constructor(
     private fun extract(bytes: ByteArray, mime: String, name: String): Extracted {
         val ext = name.substringAfterLast('.', "").lowercase()
         return when {
-            ext in PLAIN_EXTENSIONS || mime in PLAIN_MIMES || mime.startsWith("text/") ->
-                Extracted.Text(decodeText(bytes))
+            ext in PLAIN_EXTENSIONS || mime in PLAIN_MIMES || mime.startsWith("text/") -> {
+                val text = FileText.decode(bytes)
+                when {
+                    text == null -> Extracted.No(
+                        "The name says that file is text, but what is inside is not. " +
+                            "Open it in the app that made it and save it as plain text or Word (.docx)."
+                    )
+                    ext == "csv" || ext == "tsv" || mime.endsWith("separated-values") || mime == "text/csv" ->
+                        Extracted.Text(FileText.csvToTable(text))
+                    else -> Extracted.Text(FileText.stripHtml(text))
+                }
+            }
 
             ext == "docx" || mime == DOCX_MIME ->
                 runCatching { Extracted.Text(DocxText.extract(ByteArrayInputStream(bytes))) }
                     .getOrElse {
+                        if (it is DocxText.TooLargeException) return Extracted.No(
+                            "That .docx unpacks to more text than can be indexed. Add it in parts."
+                        )
                         Extracted.No(
                             "That .docx could not be read — it may be password protected, " +
                                 "or saved in the older .doc format. Re-save it as .docx and try again."
@@ -403,18 +420,27 @@ class DocumentIngest internal constructor(
     }
 
     /**
-     * UTF-8, with the byte-order mark stripped. Windows Notepad writes one and
-     * it would otherwise become the first character of the first chunk, where
-     * it is invisible on screen and blocks an exact match on the first word.
+     * The file and its full size. The content is dropped once it is past the
+     * limit: a 2GB file picked by mistake must be refused, not read into memory.
      */
-    private fun decodeText(bytes: ByteArray): String {
-        val text = String(bytes, Charsets.UTF_8)
-        return if (text.startsWith("\uFEFF")) text.substring(1) else text
-    }
-
-    private fun readBytes(uri: Uri): ByteArray? = runCatching {
-        context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+    private fun readBytes(uri: Uri): Pair<ByteArray, Long>? = runCatching {
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            val out = ByteArrayOutputStream()
+            val buf = ByteArray(1 shl 16)
+            var size = 0L
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                size += n
+                if (size <= MAX_BYTES) out.write(buf, 0, n) else out.reset()
+            }
+            out.toByteArray() to size
+        }
     }.getOrNull()
+
+    /** Rounded up, so a file just over the limit is not said to be exactly it. */
+    private fun megabytes(bytes: Long): String =
+        ((bytes * 10 + 1024 * 1024 - 1) / (1024 * 1024)).let { "${it / 10}.${it % 10}" }
 
     private fun displayName(uri: Uri): String? = runCatching {
         context.contentResolver
@@ -458,9 +484,201 @@ class DocumentIngest internal constructor(
         private const val DOCX_MIME =
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
-        private val PLAIN_EXTENSIONS = setOf("txt", "text", "md", "markdown", "mdown", "log", "csv")
+        private val PLAIN_EXTENSIONS = setOf("txt", "text", "md", "markdown", "mdown", "log", "csv", "tsv")
         private val PLAIN_MIMES = setOf(
             "text/plain", "text/markdown", "text/x-markdown", "text/csv", "application/markdown",
         )
     }
+}
+
+/**
+ * Readable text out of the bytes of a "plain text" file, whatever wrote it.
+ *
+ * Pure, and apart from [DocumentIngest], so that it runs in a JVM test.
+ */
+internal object FileText {
+
+    /** File types that turn up renamed to .txt, by their first bytes. */
+    private val NOT_TEXT = listOf(
+        "%PDF-", "PK\u0003\u0004", "\u007FELF", "\u0089PNG", "GIF8", "\u00FF\u00D8\u00FF",
+        "\u00D0\u00CF\u0011\u00E0", "{\\rtf",
+    ).map { it.toByteArray(Charsets.ISO_8859_1) }
+
+    /**
+     * Null when the bytes are not text at all. Notepad's "Unicode" is UTF-16,
+     * and an older Windows program writes Windows-1252; read as UTF-8 the one
+     * is a NUL between every two letters, which no question can match, and the
+     * other loses every quote mark and rupee-style symbol.
+     */
+    fun decode(bytes: ByteArray): String? {
+        if (NOT_TEXT.any { bytes.startsWith(it) }) return null
+        val charset = markedCharset(bytes) ?: utf16WithoutMark(bytes)
+        val text = if (charset != null) String(bytes, charset) else eightBit(bytes)
+        val stray = text.count { it < ' ' && it !in "\t\n\r\u000B\u000C\u001A" }
+        if (stray * 20 > text.length) return null
+        val clean = StringBuilder(text.length)
+        for (c in text) when {
+            c == '\t' || c == '\n' || c == '\r' || c >= ' ' && c !in '\u007F'..'\u009F' -> clean.append(c)
+            // A page break and a line separator end a line. The rest is noise.
+            c == '\u000B' || c == '\u000C' || c == '\u0085' -> clean.append('\n')
+        }
+        return DocxText.foldInvisible(clean.toString())
+    }
+
+    private fun ByteArray.startsWith(head: ByteArray): Boolean =
+        size >= head.size && head.indices.all { this[it] == head[it] }
+
+    private fun markedCharset(b: ByteArray): Charset? {
+        fun at(i: Int) = if (i < b.size) b[i].toInt() and 0xFF else -1
+        return when {
+            at(0) == 0xFF && at(1) == 0xFE && at(2) == 0 && at(3) == 0 -> Charset.forName("UTF-32LE")
+            at(0) == 0 && at(1) == 0 && at(2) == 0xFE && at(3) == 0xFF -> Charset.forName("UTF-32BE")
+            at(0) == 0xFF && at(1) == 0xFE -> Charsets.UTF_16LE
+            at(0) == 0xFE && at(1) == 0xFF -> Charsets.UTF_16BE
+            else -> null
+        }
+    }
+
+    /** Latin letters in UTF-16 have a zero for every second byte, always on the same side. */
+    private fun utf16WithoutMark(b: ByteArray): Charset? {
+        val pairs = minOf(b.size, 4096) / 2
+        if (pairs < 4) return null
+        val first = (0 until pairs).count { b[it * 2] == 0.toByte() }
+        val second = (0 until pairs).count { b[it * 2 + 1] == 0.toByte() }
+        return when {
+            second > pairs * 0.7 && first < pairs * 0.05 -> Charsets.UTF_16LE
+            first > pairs * 0.7 && second < pairs * 0.05 -> Charsets.UTF_16BE
+            else -> null
+        }
+    }
+
+    /**
+     * UTF-8 unless most of what is not ASCII is wrong as UTF-8. One damaged
+     * byte in a Hindi document must not turn the whole of it into Latin.
+     */
+    private fun eightBit(bytes: ByteArray): String {
+        val utf8 = String(bytes, Charsets.UTF_8)
+        val broken = utf8.count { it == '\uFFFD' }
+        val good = utf8.count { it > '\u007F' } - broken
+        return if (broken > good) String(bytes, Charset.forName("windows-1252")) else utf8
+    }
+
+    // --- tables -----------------------------------------------------------
+
+    /**
+     * A CSV as a markdown table, which [TextChunker] keeps in whole rows under
+     * its header. Left as commas, the lines were joined into one long sentence.
+     * Text that is not a table after all comes back as it was.
+     */
+    fun csvToTable(text: String): String {
+        // Excel's own first line, naming the separator.
+        val told = Regex("""^sep=(.)\r?\n""", RegexOption.IGNORE_CASE).find(text)
+        val body = if (told != null) text.substring(told.range.last + 1) else text
+        val delimiters = told?.groupValues?.get(1)?.toList() ?: listOf(',', ';', '\t', '|')
+        val rows = delimiters.map { records(body, it) }.maxByOrNull(::tableness) ?: return text
+        if (tableness(rows) == 0) return text
+        val out = StringBuilder()
+        // A first row with a number in it is data, and naming columns after it
+        // would mislabel every other row.
+        val hasHeader = rows.size > 1 && rows[0].none { it.toDoubleOrNull() != null }
+        rows.forEachIndexed { i, row ->
+            out.append(TextChunker.pipeRow(row)).append('\n')
+            if (i == 0 && hasHeader) out.append(TextChunker.pipeRow(row.map { "---" })).append('\n')
+        }
+        return out.toString()
+    }
+
+    /** How many columns, or 0 when the first rows do not agree on a number. */
+    private fun tableness(rows: List<List<String>>): Int {
+        val columns = rows.firstOrNull()?.size ?: return 0
+        val sample = rows.take(20)
+        return if (columns > 1 && rows.size > 1 && sample.count { it.size > 1 } * 2 >= sample.size) columns else 0
+    }
+
+    private fun records(text: String, delimiter: Char): List<List<String>> {
+        val rows = ArrayList<List<String>>()
+        var row = ArrayList<String>()
+        val cell = StringBuilder()
+        fun endCell() { row.add(cell.toString().trim()); cell.setLength(0) }
+        fun endRow() {
+            endCell()
+            if (row.any { it.isNotEmpty() }) rows += row
+            row = ArrayList()
+        }
+        var i = 0
+        while (i < text.length) {
+            val c = text[i]
+            if (c == '"' && cell.isBlank()) {
+                val close = closingQuote(text, i + 1)
+                if (close > 0) {
+                    cell.append(text.substring(i + 1, close).replace("\"\"", "\"").replace(Regex("\\s*[\r\n]+\\s*"), " "))
+                    i = close + 1
+                    continue
+                }
+            }
+            when (c) {
+                delimiter -> endCell()
+                '\n' -> endRow()
+                '\r' -> if (i + 1 >= text.length || text[i + 1] != '\n') endRow()
+                else -> cell.append(c)
+            }
+            i++
+        }
+        endRow()
+        return rows
+    }
+
+    /**
+     * Where the quoted cell that starts at [from] ends, or -1. A quote nobody
+     * closed would otherwise swallow the rest of the file into one cell.
+     */
+    private fun closingQuote(text: String, from: Int): Int {
+        var i = from
+        while (i < minOf(text.length, from + 5000)) {
+            if (text[i] == '"') {
+                if (i + 1 < text.length && text[i + 1] == '"') i++ else return i
+            }
+            i++
+        }
+        return -1
+    }
+
+    // --- a saved web page -------------------------------------------------
+
+    private val HTML_START = Regex("""^\s*(?:<\?xml[^>]*>\s*)?<(?:!doctype\s+html|html)\b""", RegexOption.IGNORE_CASE)
+    private val HTML_HIDDEN = Regex("""<(script|style|title)\b.*?</\1\s*>|<!--.*?-->""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+    private val HTML_HEADING = Regex("""<h([1-6])\b[^>]*>""", RegexOption.IGNORE_CASE)
+    private val HTML_ITEM = Regex("""<li\b[^>]*>""", RegexOption.IGNORE_CASE)
+    private val HTML_ROW = Regex("""<tr\b[^>]*>\s*""", RegexOption.IGNORE_CASE)
+    private val HTML_CELL = Regex("""</t[dh]\s*>\s*""", RegexOption.IGNORE_CASE)
+    private val HTML_BLOCK = Regex("""</(?:p|h[1-6]|div|section|ul|ol|table)\s*>""", RegexOption.IGNORE_CASE)
+    private val HTML_LINE = Regex("""<br\b[^>]*>|</(?:li|tr)\s*>""", RegexOption.IGNORE_CASE)
+    private val HTML_TAG = Regex("""</?[a-zA-Z!][^<>]*>""")
+    private val HTML_NUMBER = Regex("""&#(\d{1,6});""")
+
+    /** The words of a web page saved as text; any other text unchanged. */
+    fun stripHtml(text: String): String {
+        if (!HTML_START.containsMatchIn(text.take(500))) return text
+        return HTML_HIDDEN.replace(text, " ").replace(Regex("\\s+"), " ")
+            .replace(HTML_HEADING) { "\n\n" + "#".repeat(it.groupValues[1].toInt()) + " " }
+            .replace(HTML_ITEM, "\n- ")
+            .replace(HTML_ROW, "\n| ").replace(HTML_CELL, " | ")
+            .replace(HTML_BLOCK, "\n\n").replace(HTML_LINE, "\n")
+            .replace(HTML_TAG, "")
+            .replace(HTML_NUMBER) { m -> m.groupValues[1].toInt().let { if (it in 32..0xFFFF) it.toChar().toString() else " " } }
+            .replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">")
+            .replace("&quot;", "\"").replace("&amp;", "&")
+    }
+
+    // --- names ------------------------------------------------------------
+
+    /**
+     * A file name fit to show and to cite: the last part of a path, on one
+     * line, without the marks that make "txt.exe" read as "exe.txt".
+     */
+    fun cleanName(name: String?): String =
+        name.orEmpty().substringAfterLast('/').substringAfterLast('\\')
+            .replace(Regex("[\u0000-\u001F\u007F-\u009F\u2028\u2029]+"), " ")
+            .replace(Regex("[\u200E\u200F\u202A-\u202E\u2066-\u2069]"), "")
+            .trim().ifEmpty { "document" }
 }
