@@ -3,7 +3,7 @@ package com.campusbrain.app.data.auth
 import android.content.Context
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.campusbrain.app.data.SharedDatabase
 import com.campusbrain.app.data.UserCorpusDb
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -87,7 +87,7 @@ object Identity {
 
     private fun openStore(context: Context): EntitlementStore? = runCatching {
         val file = File(context.filesDir, UserCorpusDb.FILE_NAME)
-        val connection = BundledSQLiteDriver().open(file.absolutePath)
+        val connection = SharedDatabase.open(file.absolutePath)
         // A document import wraps up to fifty embeddings in one BEGIN
         // IMMEDIATE, and this file is on the default rollback journal, so a
         // read landing inside that window would otherwise fail with

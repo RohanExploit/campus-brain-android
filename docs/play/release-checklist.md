@@ -8,12 +8,13 @@ that someone should decide about, not necessarily before v1.
 Everything here is grounded in a file in this repo. Where a fact could not be
 established from the repo it is marked **`TODO`** rather than guessed.
 
-Current state: `versionCode = 1`, `versionName = "1.0"`, `minSdk = 26`,
+Current state: `versionCode = 2`, `versionName = "1.1"` by default (the release
+workflow passes higher ones, see `docs/releases.md`), `minSdk = 26`,
 `targetSdk = 36`, `compileSdk = 36`, `namespace/applicationId =
 com.campusbrain.app`, not yet published
 (`android-app/app/build.gradle.kts`). `versionName` was `"0.1"` until
 2026-09-07; raised to `"1.0"` for the first release, since a fractional
-version on a store listing reads as unfinished. `versionCode` stays `1` — it
+version on a store listing reads as unfinished. `versionCode`
 must increase by at least 1 on every subsequent upload (Play rejects a
 re-upload with an equal or lower code) and, once used, a `versionCode` can
 never be reused even if that upload is later removed.

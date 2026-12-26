@@ -21,8 +21,11 @@ android {
         // Flutter app's bundle.
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        // The release workflow passes a higher number on every run, because Android
+        // refuses to update an app to an equal or lower versionCode. Builds on
+        // other machines use the defaults.
+        versionCode = (findProperty("appVersionCode") as String?)?.toInt() ?: 2
+        versionName = (findProperty("appVersionName") as String?) ?: "1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
