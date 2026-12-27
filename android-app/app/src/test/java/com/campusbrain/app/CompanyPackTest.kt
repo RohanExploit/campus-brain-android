@@ -85,8 +85,8 @@ class CompanyPackTest {
     }
 
     private companion object {
-        /** The plan asked for 40 of 50. */
-        const val FLOOR = 40
+        /** 49 when this was set; the plan asked for 40 of 50. */
+        const val FLOOR = 47
 
         val router by lazy { JvmPack.router(OrgPack.byId("jalvetra")) }
 

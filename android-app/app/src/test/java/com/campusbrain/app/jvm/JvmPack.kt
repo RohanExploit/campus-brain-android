@@ -15,8 +15,7 @@ import java.io.File
 
 /**
  * Any pack's whole answer path in a desktop JVM, wired the way
- * `BrainRepository` wires it. [JvmCorpus] stays as it was, so the college
- * batteries keep running exactly the stack they were measured on.
+ * `BrainRepository` wires it.
  */
 object JvmPack {
     fun router(pack: OrgPack): QueryRouter {
@@ -25,15 +24,17 @@ object JvmPack {
         val vectors = VectorSearch(db)
         val tabular = TabularQueries(db)
         if (embedder?.isReady == true) vectors.warm()
+        val hybrid = HybridSearch(db, FtsSearch(db), LikeSearch(db), vectors, embedder, userArms = null)
         return QueryRouter(
             db,
-            HybridSearch(db, FtsSearch(db), LikeSearch(db), vectors, embedder, userArms = null),
+            hybrid,
             tabular,
             GraphTraverse(db).also { it.warm() },
             if (embedder?.isReady == true && pack.meaningRoutes) RoutePrototypes.create(embedder) else null,
             cloud = null,
             pack = pack,
             records = RecordsEngine.forPack(pack, db, tabular),
+            reader = JvmCorpus.reader(db, hybrid, embedder),
         )
     }
 

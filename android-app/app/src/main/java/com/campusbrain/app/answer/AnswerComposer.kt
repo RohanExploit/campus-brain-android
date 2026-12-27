@@ -59,6 +59,8 @@ object AnswerComposer {
          * confident-and-wrong failure the abstention was protecting against.
          */
         val offTopic: Boolean = false,
+        /** A rule was worked out for this question, rather than a line quoted. */
+        val applied: Boolean = false,
     ) {
         /** Flat rendering, for logs and for callers that want one string. */
         val text: String
@@ -232,6 +234,18 @@ object AnswerComposer {
             else -> "chunk ${finding!!.chunkIndex + 1}/${chunks.size}, " +
                 "${finding.topicHits}/${question.terms.size} topic terms, need=${question.need}"
         }
-        return Composed(lead.trim(), passages, abstained = false, reason = reason)
+        return Composed(lead.trim(), passages, abstained = false, reason = reason, applied = applied != null)
+    }
+
+    /** The refusal, when lines were found and none is a good enough answer. */
+    fun unsure(chunks: List<RetrievedChunk>): Composed {
+        val nearest = chunks.take(3).map { it.section?.substringAfterLast(" > ") ?: it.docId }.distinct()
+        return Composed(
+            ABSTENTION + if (nearest.isEmpty()) "" else "\n\nThe closest material in the corpus is " +
+                nearest.joinToString(", ") + " — none of it addresses the question directly.",
+            chunks.take(2).map { Passage(it.section ?: it.docId, it.content.trim()) },
+            abstained = true,
+            reason = "no line is a sure enough answer",
+        )
     }
 }

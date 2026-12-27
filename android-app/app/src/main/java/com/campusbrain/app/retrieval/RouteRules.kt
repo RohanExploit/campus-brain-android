@@ -17,7 +17,7 @@ import com.campusbrain.app.data.Route
 object RouteRules {
 
     /** null means "no rule fired", which the caller resolves to FACT. */
-    fun classify(query: String): Pair<Route, String>? {
+    fun classify(query: String, names: Map<String, List<String>> = emptyMap()): Pair<Route, String>? {
         val q = query.lowercase()
 
         if (STUDENT_PHRASES.any { q.contains(it) }) return Route.TABULAR to "rule: student phrase"
@@ -57,6 +57,14 @@ object RouteRules {
         // circular -- which is what it did.
         if (isCohortOverview(q)) return Route.TABULAR to "rule: cohort overview"
         if (FACT_ATTR.containsMatchIn(q)) return Route.FACT to "rule: document-attribute phrasing"
+        // Last, because the rules above name their reason in the trace and this
+        // one only adds: "in which subject were the most EX grades given" has no
+        // word any of them looks for. It is safe this late and this wide since
+        // [ResultQuestion] claims nothing with a word in it that it cannot place.
+        if (ResultQuestion.plan(query, names) != null) return Route.TABULAR to "rule: reads as a results question"
+        if (ResultQuestion.narrowedBy(query, names).isNotEmpty()) {
+            return Route.TABULAR to "rule: a results question with a condition the results do not hold"
+        }
         return null
     }
 

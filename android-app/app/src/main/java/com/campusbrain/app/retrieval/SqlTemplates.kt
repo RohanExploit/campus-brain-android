@@ -129,8 +129,10 @@ object SqlTemplates {
         data class Partial(val match: Match, val ignored: List<Constraint>) : Resolution()
     }
 
-    fun resolve(query: String): Resolution {
-        val m = match(query) ?: return Resolution.None
+    fun resolve(query: String, names: Map<String, List<String>> = emptyMap()): Resolution {
+        val m = match(query, names) ?: return Resolution.None
+        // Read to the last word, so there is nothing it left out.
+        if (ResultQuestion.plan(query, names) != null) return Resolution.Answered(m)
         val ignored = unmodelled(m.name, query)
         return if (ignored.isEmpty()) Resolution.Answered(m) else Resolution.Partial(m, ignored)
     }
@@ -454,7 +456,85 @@ object SqlTemplates {
         "placement", "branch", "department", "semester", "sem ", "year", "division",
         "with", "who", "having", "scored", "got ", "received", "enrolled in",
     )
-    fun match(query: String): Match? {
+    /**
+     * A question [ResultQuestion] read to the last word is answered as read.
+     * The templates below keep every wording it does not claim, and [asTemplate]
+     * hands them back the plain questions they already answer exactly.
+     */
+    fun match(query: String, names: Map<String, List<String>> = emptyMap()): Match? {
+        val plan = ResultQuestion.plan(query, names) ?: return matchByKeyword(query)
+        // The list of students below a mark belongs to the intent cascade, unless
+        // the wording ("list all...") would keep it from getting there.
+        val below = (plan as? ResultQuestion.Plan.Count)?.who?.sgpa
+        if (below?.high?.closed == false && below.low == null &&
+            plan.who == ResultQuestion.Who(sgpa = below)
+        ) {
+            val t = below.high.value
+            val intent = TabularIntent.classify(query)
+            if (matchByKeyword(query) == null && intent.kind == "below_sgpa" &&
+                intent.params["threshold"]?.toDoubleOrNull() == t
+            ) return null
+            return Match("below_sgpa") { it.listBelowSgpa(t) }
+        }
+        return asTemplate(plan) ?: Match("results_question") { it.run(plan) }
+    }
+
+    /** The template that already gives exactly this figure, so the two cannot drift apart. */
+    private fun asTemplate(plan: ResultQuestion.Plan): Match? = when (plan) {
+        is ResultQuestion.Plan.Count -> if (plan.list && plan.who == ResultQuestion.Who(sgpa = plan.who.sgpa)) null else countTemplate(plan.who, plan.list)
+        is ResultQuestion.Plan.Share -> when {
+            !plan.base.everyone -> null
+            plan.who == ResultQuestion.Who(result = "FAIL") -> Match("fail_percentage") { it.failPercentage() }
+            plan.who == ResultQuestion.Who(result = "PASS") -> Match("pass_percentage") { it.passPercentage() }
+            else -> null
+        }
+        is ResultQuestion.Plan.Figure ->
+            if (plan.stat == ResultQuestion.Stat.AVERAGE && plan.column == ResultQuestion.Column.SGPA &&
+                plan.who == ResultQuestion.Who(result = plan.who.result)
+            ) Match("average_sgpa") { it.averageSgpa(plan.who.result) }
+            else if (plan.stat == ResultQuestion.Stat.HIGHEST && plan.column == ResultQuestion.Column.SGPA && plan.who.everyone) {
+                Match("toppers_by_sgpa") { it.toppersBySgpa() }
+            } else null
+        is ResultQuestion.Plan.SubjectRates ->
+            if (plan.all) null else Match("subject_pass_rates") { it.subjectPassRates(plan.worstFirst) }
+        is ResultQuestion.Plan.SubjectRank ->
+            if (plan.most != false && plan.codes.isEmpty() && plan.grades.toSet() == Grades.FAIL_GRADES) {
+                Match("subject_failure_counts") { it.subjectFailureCounts() }
+            } else null
+        else -> null
+    }
+
+    private fun countTemplate(who: ResultQuestion.Who, list: Boolean): Match? {
+        if (who.marks != null || who.aboveAverage != null || who.failedAll || who.without.isNotEmpty() || who.grades.isNotEmpty() || who.subjects.isNotEmpty()) return null
+        val fails = who.fails
+        val sgpa = who.sgpa
+        if (sgpa == null) return when {
+            list && fails == null -> null
+            who.everyone -> Match("student_count") { it.studentCount() }
+            fails == null -> who.result?.let { r -> Match("result_count") { it.resultCount(r) } }
+            fails == 0..0 -> Match("no_backlogs") { it.studentsWithoutBacklogs() }
+            fails.last == Int.MAX_VALUE -> Match("students_failed_at_least") { it.studentsFailedAtLeast(fails.first) }
+            else -> null
+        }
+        val low = sgpa.low
+        val high = sgpa.high
+        if (low != null && high != null || high?.closed == true) return null
+        if (low?.closed == false) {
+            // "Above 8" and "8 or above" are one figure unless somebody sits on 8 exactly.
+            val same = who.copy(sgpa = ResultQuestion.Range(low = low.copy(closed = true)))
+            val template = countTemplate(same, list) ?: return null
+            return Match(template.name) { if (it.anyoneAt(who, low.value)) it.run(ResultQuestion.Plan.Count(who, false)) else template.run(it) }
+        }
+        if (fails == null && who.result == null) {
+            return low?.let { b -> Match("count_sgpa_at_least") { it.countSgpaAtLeast(b.value) } }
+        }
+        if (fails != null && fails.last != Int.MAX_VALUE) return null
+        return Match("students_matching") {
+            it.countStudentsMatching(high?.value, low?.value, fails?.first, who.result)
+        }
+    }
+
+    private fun matchByKeyword(query: String): Match? {
         val q = query.lowercase()
 
         // Queries naming specific subject codes are targeted comparisons, not a

@@ -37,6 +37,34 @@ class MiniLmEmbedder private constructor(
     /** 384d, mean-pooled over real tokens, L2-normalised. */
     override fun embed(text: String): FloatArray {
         val enc = tokenizer.encode(text)
+        return normalize(meanPool(hiddenStates(enc), enc.attentionMask))
+    }
+
+    /** One pass of the model that also says what each word meant in its place. */
+    override fun read(text: String): QueryEmbedder.Reading {
+        val enc = tokenizer.encode(text)
+        val hidden = hiddenStates(enc)
+        val words = ArrayList<String>()
+        val vectors = ArrayList<FloatArray>()
+        tokenizer.keptPieces(text).forEachIndexed { i, piece ->
+            // Position 0 is [CLS]. A "##" piece continues the word before it.
+            val row = hidden[i + 1]
+            if (piece.startsWith("##") && words.isNotEmpty()) {
+                words[words.size - 1] += piece.drop(2)
+                val sum = vectors.last()
+                for (j in sum.indices) sum[j] += row[j]
+            } else {
+                words += piece
+                vectors += row.copyOf()
+            }
+        }
+        vectors.forEach(::normalize)
+        return QueryEmbedder.Reading(
+            normalize(meanPool(hidden, enc.attentionMask)), words, vectors.toTypedArray()
+        )
+    }
+
+    private fun hiddenStates(enc: WordPieceTokenizer.Encoded): Array<FloatArray> {
         val shape = longArrayOf(1, enc.size.toLong())
 
         val ids = OnnxTensor.createTensor(env, LongBuffer.wrap(enc.ids), shape)
@@ -53,7 +81,7 @@ class MiniLmEmbedder private constructor(
             session.run(feed).use { result ->
                 @Suppress("UNCHECKED_CAST")
                 val hidden = result[0].value as Array<Array<FloatArray>>   // [1][seq][384]
-                return normalize(meanPool(hidden[0], enc.attentionMask))
+                return hidden[0]
             }
         } finally {
             ids.close(); mask.close(); types.close()

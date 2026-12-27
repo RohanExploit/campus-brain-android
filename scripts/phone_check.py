@@ -82,7 +82,11 @@ def ask(question, name, *expected):
     time.sleep(1)
     tap(rid="send")
     seen = ""
-    for _ in range(20):
+    asked = time.time()
+    # The app reads some fifty lines with its models for one answer. Here every
+    # ARM instruction of that is translated, about 100 times slower than an ARM
+    # processor runs it. Only a wrong or missing answer is a failure.
+    while time.time() - asked < 420:
         time.sleep(3)
         # Escape hides the keyboard, which otherwise covers the answer.
         adb("shell", "input", "keyevent", "111")
@@ -91,7 +95,7 @@ def ask(question, name, *expected):
             break
     (shots / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
     missing = [e for e in expected if e not in seen]
-    print(f"{'FAIL' if missing else 'ok'}: {question}\n    {seen[:700]}")
+    print(f"{'FAIL' if missing else 'ok'}: {question} ({time.time() - asked:.0f} s)\n    {seen[:700]}")
     if missing:
         fail(f"answer lacks {missing}")
 
@@ -109,6 +113,7 @@ def restore():
     adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
     adb("shell", "wm", "size", "reset")
     adb("shell", "wm", "density", "reset")
+    adb("shell", "settings", "delete", "global", "animator_duration_scale")
 
 
 atexit.register(restore)
@@ -120,6 +125,9 @@ print("ok: airplane mode")
 # A smaller screen, because the virtual phone draws every pixel on the CPU.
 adb("shell", "wm", "size", "720x1520")
 adb("shell", "wm", "density", "290")
+# For the same reason the "Looking through the documents" circle stands still:
+# drawing it took most of the processor from the answer, 886 seconds in all.
+adb("shell", "settings", "put", "global", "animator_duration_scale", "0")
 time.sleep(10)
 # A phone that has just booted puts its home screen up late, over whatever is
 # open. Wait for it, so that it does not cover the app.

@@ -17,9 +17,19 @@ class TableSpec(
     val columns: List<Column>,
     val conditions: List<Condition>,
     val notHeld: List<NotHeld>,
+    /** Words that say nothing in a question here: "range", "catalogue". */
+    val plain: List<String> = emptyList(),
 ) {
     /** What one row is about. */
-    class Item(val column: String, val one: String, val many: String, val words: List<String>)
+    class Item(
+        val column: String,
+        val one: String,
+        val many: String,
+        val words: List<String>,
+        /** Those of [words] that mean the things themselves and not the kinds
+         * of them: "how many pumps" is units, "how many products" is not. */
+        val unitWords: List<String> = emptyList(),
+    )
 
     enum class Type { NAME, CODE, GROUP, NUMBER }
 
@@ -41,6 +51,10 @@ class TableSpec(
         val place: Boolean,
         /** The column itself, or an expression over other columns. */
         val sql: String,
+        /** What else people call a value: "Home" is also "domestic". */
+        val aliases: Map<String, List<String>> = emptyMap(),
+        /** Words for the figure in one row, not a total: "pile". */
+        val rowWords: List<String> = emptyList(),
     )
 
     /** A named state of a row: "out of stock" is `quantity = 0`. */
@@ -74,13 +88,18 @@ class TableSpec(
                     default = c.optBoolean("default", false),
                     place = c.optBoolean("place", false),
                     sql = c.text("sql") ?: name,
+                    aliases = c.optJSONObject("aliases")?.let { a ->
+                        a.keys().asSequence().associateWith { a.getJSONArray(it).strings() }
+                    } ?: emptyMap(),
+                    rowWords = c.optJSONArray("row_words")?.strings() ?: emptyList(),
                 )
             }
             val spec = TableSpec(
                 table = o.getString("table"),
                 title = o.getString("title"),
                 item = Item(item.getString("column"), item.getString("one"), item.getString("many"),
-                    item.getJSONArray("words").strings()),
+                    item.getJSONArray("words").strings(),
+                    item.optJSONArray("unit_words")?.strings() ?: emptyList()),
                 columns = columns,
                 conditions = o.getJSONArray("conditions").objects().map {
                     Condition(it.getJSONArray("words").strings(), it.getString("sql"), it.getString("label"))
@@ -88,6 +107,7 @@ class TableSpec(
                 notHeld = o.getJSONArray("not_held").objects().map {
                     NotHeld(it.getJSONArray("words").strings(), it.getString("label"))
                 },
+                plain = o.optJSONArray("plain")?.strings() ?: emptyList(),
             )
             require(spec.columns.any { it.name == spec.item.column }) { "item column is not a column" }
             require(spec.numbers.count { it.default } == 1) { "exactly one number column must be the default" }

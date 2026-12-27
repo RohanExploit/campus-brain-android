@@ -4,6 +4,7 @@ import com.campusbrain.app.answer.AnswerComposer
 import com.campusbrain.app.answer.CloudAnswer
 import com.campusbrain.app.data.AnswerResult
 import com.campusbrain.app.data.BrainDb
+import com.campusbrain.app.data.RetrievedChunk
 import com.campusbrain.app.data.Route
 import com.campusbrain.app.data.Source
 import com.campusbrain.app.pack.OrgPack
@@ -33,6 +34,8 @@ class QueryRouter(
     private val pack: OrgPack = OrgPack.college,
     /** Reads the organization's tables. See [RecordsEngine.forPack]. */
     private val records: RecordsEngine = StudentRecords(tabular),
+    /** Picks the line that answers. Null without the search model. */
+    private val reader: EvidenceReader? = null,
 ) {
 
     /**
@@ -46,14 +49,34 @@ class QueryRouter(
      */
     private val vocabulary by lazy { CorpusWords(db) }
 
+    /**
+     * Rebuilt only when the user's own documents change, which is what the
+     * cheap signature beside it is for.
+     */
+    private var repairer: Pair<String, QuestionRepair>? = null
+
+    @Synchronized
+    private fun repairer(): QuestionRepair {
+        val signature = hybrid.userChunkSignature()
+        repairer?.let { (seen, r) -> if (seen == signature) return r }
+        return RepairWords.build(db, hybrid, pack).also { repairer = signature to it }
+    }
+
     fun answer(rawQuery: String): AnswerResult {
         // Blank input must be rejected BEFORE routing. Left to fall through it
         // matches no rule, lands on TABULAR's roster branch, and prints every
         // student's name on screen. api/main.py:288-291 guards the same way.
-        val query = rawQuery.trim()
-        if (query.isEmpty()) {
+        val typed = rawQuery.trim()
+        if (typed.isEmpty()) {
             return AnswerResult(Route.FACT, pack.messages.blank)
         }
+
+        // The documents, the rules and the search model are all English, so
+        // Hindi, Marathi and misspellings are turned into English first. A
+        // failure here must never cost the question.
+        val repaired = runCatching { repairer().repair(typed) }.getOrNull()
+        val query = repaired?.text ?: typed
+        val repairTrace = if (query == typed) emptyList() else listOf("question_repair" to query)
 
         // A question that is really two questions is split before anything
         // else looks at it. Doing this AFTER template matching would be worse
@@ -62,10 +85,17 @@ class QueryRouter(
         // see an unevaluated fail filter and caveat a figure that a second
         // template answers exactly.
         val parts = CompoundQuestion.split(query)
-        if (parts.size > 1) {
-            answerCompound(parts)?.let { return it }
-        }
-        return answerSingle(query, mutableListOf(), allowCloud = true)
+        // The reader handles two questions about documents itself, and knows what
+        // the first was about when it looks for the second. Only when it finds
+        // one line or none, or when a half is for the tables, is each half asked
+        // from the start.
+        val whole = if (parts.size > 1 && reader != null && parts.none { classify(it).first == Route.TABULAR }) {
+            answerSingle(query, repairTrace.toMutableList(), allowCloud = true).also {
+                if (!it.abstained && '\n' in it.answer.trim()) return it
+            }
+        } else null
+        if (parts.size > 1) answerCompound(parts)?.let { return it.copy(trace = repairTrace + it.trace) }
+        return whole ?: answerSingle(query, repairTrace.toMutableList(), allowCloud = true)
     }
 
     /**
@@ -194,14 +224,82 @@ class QueryRouter(
         trace += "context" to "${packed.sumOf { it.content.length }} / ${HybridSearch.CONTEXT_BUDGET_CHARS} chars"
         trace += "generation" to "extractive"
 
-        val composed = AnswerComposer.compose(query, packed, vocabulary = vocabulary, topics = pack.topics)
+        val read = settle(query, res.chunks, packed,
+            AnswerComposer.compose(query, packed, vocabulary = vocabulary, topics = pack.topics), trace)
+        val composed = read.composed
         trace += "answer_check" to composed.reason
         return withCloudFallback(
             query, route, composed,
             passages = composed.passages.map { it.heading to it.body },
-            sources = packed.map { Source(it.docId, it.section, it.isUserAdded) }.distinct(),
+            sources = read.sources,
             trace = trace,
             allowCloud = allowCloud,
+        )
+    }
+
+    private class Settled(val composed: AnswerComposer.Composed, val sources: List<Source>)
+
+    /**
+     * Decides between what the sentence rules found and what [reader] found.
+     *
+     * A rule that was applied to the question's own number stays: reading a
+     * tier table is more than quoting it. Otherwise the reader decides, and the
+     * older pick is kept only when the reader finds it about as good as its
+     * own. When the reader would rather stay silent, so does the app.
+     */
+    private fun settle(
+        query: String,
+        retrieved: List<RetrievedChunk>,
+        packed: List<RetrievedChunk>,
+        old: AnswerComposer.Composed,
+        trace: MutableList<Pair<String, String>>,
+    ): Settled {
+        val sources = packed.map { Source(it.docId, it.section, it.isUserAdded) }.distinct()
+        val reader = reader
+        if (reader == null || old.applied) return Settled(old, sources)
+        val found = runCatching { reader.read(query, retrieved) }.getOrNull() ?: return Settled(old, sources)
+        val sure = "%.2f".format(java.util.Locale.ROOT, found.confidence)
+        val best = found.lines.firstOrNull()
+
+        if (!old.abstained) {
+            val lead = EvidenceIndex.words(old.lead).joinToString(" ")
+            val same = found.ranked.firstOrNull {
+                val line = EvidenceIndex.words(it.item.text).joinToString(" ")
+                line.contains(lead) || (line.length > 40 && lead.contains(line))
+            }?.let { line ->
+                // The same fact printed in two notices is one fact.
+                val first = found.ranked.first()
+                val shared = line.item.textStems.count { it in first.item.textStems }
+                if (shared >= 5 && shared * 10 >= 7 * minOf(line.item.textStems.size, first.item.textStems.size)) first else line
+            }
+            val keep = same != null && reader.acceptable(query, same) && if (best != null) best.score - same.score < KEEP_OLD || (same.check ?: -9.0) >= (best.check ?: 0.0)
+            else reader.confidence(same, 0.0).let { c ->
+                // Two ways of looking picked the same line first: that counts.
+                if (same === found.ranked.first()) c >= EvidenceReader.AGREED
+                else c >= EvidenceReader.DOUBTFUL && found.ranked.first().score - same.score < KEEP_OLD
+            }
+            if (keep && found.lines.size < 2) {
+                trace += "reader" to "agrees ($sure)"
+                return Settled(old, sources)
+            }
+        }
+        if (best == null || (old.abstained && reader.needsMore(query, found))) {
+            trace += "reader" to "not sure enough ($sure)"
+            if (old.abstained) return Settled(old, sources)
+            return Settled(AnswerComposer.unsure(packed), sources)
+        }
+        trace += "reader" to "line ${best.item.id} of ${reader.index().items.size} ($sure)"
+        val ids = found.lines.map { it.item.chunkId }.distinct()
+        val chunks = ids.mapNotNull { id -> packed.firstOrNull { it.id == id } ?: hybrid.chunk(id) }
+        val rest = packed.filter { it.id !in ids }
+        return Settled(
+            AnswerComposer.Composed(
+                lead = found.lines.joinToString("\n") { it.item.text },
+                passages = (chunks + rest).take(3).map { AnswerComposer.Passage(it.section ?: it.docId, it.content.trim()) },
+                abstained = false,
+                reason = "reader, ${found.lines.size} of ${found.ranked.size} lines",
+            ),
+            (chunks + rest).map { Source(it.docId, it.section, it.isUserAdded) }.distinct(),
         )
     }
 
@@ -336,12 +434,14 @@ class QueryRouter(
             val packed = hybrid.pack(res.chunks)
             trace += "fused" to "${packed.size} chunks"
             trace += "generation" to "extractive"
-            val composed = AnswerComposer.compose(query, packed, vocabulary = vocabulary, topics = pack.topics)
+            val read = settle(query, res.chunks, packed,
+                AnswerComposer.compose(query, packed, vocabulary = vocabulary, topics = pack.topics), trace)
+            val composed = read.composed
             trace += "answer_check" to composed.reason
             return withCloudFallback(
                 query, Route.LOCAL, composed,
                 passages = composed.passages.map { it.heading to it.body },
-                sources = packed.map { Source(it.docId, it.section, it.isUserAdded) }.distinct(),
+                sources = read.sources,
                 trace = trace,
                 allowCloud = allowCloud,
             )
@@ -357,12 +457,14 @@ class QueryRouter(
         )
         trace += "local_mode" to "hybrid (${edges.size} edges + ${packed.size} chunks)"
         trace += "generation" to "extractive"
-        val composed = AnswerComposer.compose(query, packed, prefix = edgeText, vocabulary = vocabulary, topics = pack.topics)
+        val read = settle(query, res.chunks, packed,
+            AnswerComposer.compose(query, packed, prefix = edgeText, vocabulary = vocabulary, topics = pack.topics), trace)
+        val composed = read.composed
         trace += "answer_check" to composed.reason
         return withCloudFallback(
             query, Route.LOCAL, composed,
             passages = composed.passages.map { it.heading to it.body },
-            sources = packed.map { Source(it.docId, it.section, it.isUserAdded) }.distinct(),
+            sources = read.sources,
             trace = trace,
             allowCloud = allowCloud,
         )
@@ -416,5 +518,10 @@ class QueryRouter(
         }
         trace += "generation" to "deterministic SQL (no model involved)"
         return AnswerResult(Route.TABULAR, answer, emptyList(), emptyList(), trace)
+    }
+
+    private companion object {
+        /** How much better the reader's line must score to replace the older pick. */
+        const val KEEP_OLD = 0.6
     }
 }

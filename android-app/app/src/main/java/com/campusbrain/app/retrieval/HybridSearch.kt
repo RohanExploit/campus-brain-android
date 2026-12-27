@@ -126,6 +126,46 @@ class HybridSearch(
         val userHits: Int = 0,
     )
 
+    /** Text of the user's own documents, for the question-repair vocabulary. */
+    fun userTexts(): List<String> = userArms?.let { arms ->
+        runCatching { arms.conn.query("SELECT content FROM chunks") { it.getText(0) } }.getOrNull()
+    }.orEmpty()
+
+    /** The user's own documents, for [EvidenceIndex]. */
+    fun userChunks(): List<EvidenceIndex.Chunk> = userArms?.let { arms ->
+        runCatching {
+            arms.conn.query("SELECT id, doc_id, section, content FROM chunks ORDER BY id") {
+                EvidenceIndex.Chunk(it.getLong(0), it.getText(1), if (it.isNull(2)) null else it.getText(2), it.getText(3))
+            }
+        }.getOrNull()
+    }.orEmpty()
+
+    /** One chunk by id, labelled the way [pack] labels it. */
+    fun chunk(id: Long): RetrievedChunk? {
+        val conn = if (UserCorpusDb.isUserChunk(id)) userArms?.conn ?: return null else db.conn
+        return fetchChunks(conn, listOf(id)).firstOrNull()?.let { it.copy(section = titles.label(it.docId, it.section)) }
+    }
+
+    /** Cosine of every chunk, both files, against one question vector. */
+    fun chunkSimilarity(queryVec: FloatArray): Map<Long, Double> {
+        val out = HashMap<Long, Double>()
+        vectors.warm()
+        vectors.rank(queryVec, Int.MAX_VALUE).forEach { (id, s) -> out[id] = s }
+        userArms?.let { arms ->
+            runCatching { arms.vectors.warm(); arms.vectors.rank(queryVec, Int.MAX_VALUE).forEach { (id, s) -> out[id] = s } }
+        }
+        return out
+    }
+
+    /** Changes whenever a document is added or removed. */
+    fun userChunkSignature(): String = userArms?.let { arms ->
+        runCatching {
+            arms.conn.query("SELECT COUNT(*), COALESCE(MAX(id), 0), COALESCE(SUM(id), 0) FROM chunks") {
+                "${it.getLong(0)}/${it.getLong(1)}/${it.getLong(2)}"
+            }.first()
+        }.getOrNull()
+    }.orEmpty()
+
     fun search(queryText: String, topK: Int, perArm: Int = 20): Result {
         val usedLike = !fts.available
         val keyword = mergeKeyword(
@@ -285,4 +325,19 @@ class HybridSearch(
 interface QueryEmbedder {
     val isReady: Boolean
     fun embed(text: String): FloatArray
+
+    /** The same pass, keeping the vector of every word. Null when unavailable. */
+    fun read(text: String): Reading? = null
+
+    /**
+     * [words] in order as the tokenizer saw them, [vectors] beside them, each of
+     * length one. [pooled] is what [embed] returns.
+     */
+    class Reading(val pooled: FloatArray, val words: List<String>, val vectors: Array<FloatArray>)
+}
+
+/** Says how well each line answers the question. Higher is better, 0 is even. */
+fun interface AnswerChecker {
+    /** One score per line, or null when it could not be done. */
+    fun score(question: String, lines: List<String>): FloatArray?
 }
