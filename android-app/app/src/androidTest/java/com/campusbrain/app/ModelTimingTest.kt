@@ -13,6 +13,27 @@ import java.nio.LongBuffer
 class ModelTimingTest {
     private fun say(s: String) { Log.i("STRESS", s) }
 
+    /** Where the time of one answer goes: the asking thread's place in the app, four times a second. */
+    @Test fun oneAnswer() {
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        com.campusbrain.app.data.BrainRepository.init(app)
+        val repo = (com.campusbrain.app.data.BrainRepository.state.value as com.campusbrain.app.data.InitState.Ready).repo
+        for (q in listOf("what is the minimum attendance percentage", "what is the late fee")) {
+            val seen = java.util.concurrent.ConcurrentHashMap<String, Int>()
+            val asker = Thread { val r = repo.router.answer(q); say("ANSWER ${r.answer.take(80)}") }
+            val t0 = System.nanoTime()
+            asker.start()
+            while (asker.isAlive && System.nanoTime() - t0 < 400_000_000_000) {
+                Thread.sleep(250)
+                val place = asker.stackTrace.filter { it.className.startsWith("com.campusbrain") }.take(4)
+                    .joinToString(" < ") { it.className.substringAfterLast('.') + "." + it.methodName + ":" + it.lineNumber }
+                seen.merge(place, 1, Int::plus)
+            }
+            say("TIMING \"$q\" ${(System.nanoTime() - t0) / 1_000_000} ms")
+            seen.entries.sortedByDescending { it.value }.take(12).forEach { say("AT ${it.value / 4.0} s ${it.key}") }
+        }
+    }
+
     @Test fun oneRunOfEach() {
         val app = InstrumentationRegistry.getInstrumentation().targetContext
         val env = OrtEnvironment.getEnvironment()
