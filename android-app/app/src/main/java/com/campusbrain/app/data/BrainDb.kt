@@ -105,7 +105,7 @@ class BrainDb private constructor(
         }
 
         private fun openAt(path: String, source: String): BrainDb {
-            val db = openWith(BundledSQLiteDriver(), path, source)
+            val db = openWith(SharedDatabase, path, source)
             Log.i(TAG, "opened corpus from $source: $path")
             return db
         }
@@ -122,7 +122,7 @@ class BrainDb private constructor(
          *
          * `internal`, and the only caller outside this file is in
          * `app/src/test`. Nothing about the app's own behaviour changes: the
-         * production path still builds a [BundledSQLiteDriver] and still runs
+         * production path still uses the bundled SQLite ([SharedDatabase]) and still runs
          * the same PRAGMA.
          */
         internal fun openWith(driver: SQLiteDriver, path: String, source: String): BrainDb {
@@ -152,7 +152,7 @@ class BrainDb private constructor(
         private fun readAssetStamp(context: Context, asset: String): String? = try {
             val tmp = File.createTempFile("stampprobe", ".db", context.cacheDir)
             context.assets.open(asset).use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
-            val c = BundledSQLiteDriver().open(tmp.absolutePath)
+            val c = SharedDatabase.open(tmp.absolutePath)
             val v = c.prepare("SELECT value FROM meta WHERE key='built_at_utc'").use { st ->
                 if (st.step()) st.getText(0) else null
             }
