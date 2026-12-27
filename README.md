@@ -65,7 +65,24 @@ documents, the student records and `brain.db` are unchanged.
 | **Table and results questions** | Every condition in the question is read, or the app says which one it could not use. |
 | **Odd files** | 95 of 98 unusual files are now read or refused properly, up from 65. |
 
-Weakest: questions that need two facts at once (14 of 34).
+Also checked:
+
+| Check | Result |
+|---|---|
+| Company questions | 49 of 50 right, up from 42 |
+| Recorded college answers | About 240 of 685 changed. The changed ones were compared with the documents: 172 went from wrong or missing to right, 38 are still not right, and none that was right became wrong. |
+| Android 11 virtual phone | 89 of 90 answers match the computer's. The chosen organization and an added file survive a forced stop with no network. |
+| Real phone | Not tested yet |
+
+Weakest: questions that need two facts at once (14 of 34). Answers take longer than before, and the app
+uses about 550 MB of memory, which could be tight on a cheap phone.
+
+### The app stays open, and new versions build themselves
+
+| Change | What it does |
+|---|---|
+| **Crash at start** | The app could close by itself while opening, because two threads used one database connection. Fixed. |
+| **Automatic versions** | Each app change on `main` is tested, built and opened on a virtual phone, then signed and published. Nothing is published until the signing key is added. See [`docs/releases.md`](docs/releases.md). |
 
 ---
 

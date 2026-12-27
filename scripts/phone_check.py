@@ -82,7 +82,11 @@ def ask(question, name, *expected):
     time.sleep(1)
     tap(rid="send")
     seen = ""
-    for _ in range(20):
+    asked = time.time()
+    # The app reads some fifty lines with its models for one answer. An x86
+    # build of it does that in half a second here, but every ARM instruction has to
+    # be translated and takes minutes. Only a wrong or missing answer is a failure.
+    while time.time() - asked < 420:
         time.sleep(3)
         # Escape hides the keyboard, which otherwise covers the answer.
         adb("shell", "input", "keyevent", "111")
@@ -91,7 +95,7 @@ def ask(question, name, *expected):
             break
     (shots / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
     missing = [e for e in expected if e not in seen]
-    print(f"{'FAIL' if missing else 'ok'}: {question}\n    {seen[:700]}")
+    print(f"{'FAIL' if missing else 'ok'}: {question} ({time.time() - asked:.0f} s)\n    {seen[:700]}")
     if missing:
         fail(f"answer lacks {missing}")
 
