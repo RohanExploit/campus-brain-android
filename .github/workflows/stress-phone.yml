@@ -35,12 +35,30 @@ jobs:
           adb install -r $O/debug/app-debug.apk; adb install -r -t $O/androidTest/debug/app-debug-androidTest.apk
           adb logcat -G 16M; adb shell pm list instrumentation
           run() { timeout 1200 adb shell am instrument -w -e class com.campusbrain.app.StressDeviceTest -e part $1 com.campusbrain.app.test/androidx.test.runner.AndroidJUnitRunner; }
-          run before
-          adb shell am force-stop com.campusbrain.app; adb shell svc wifi disable; adb shell svc data disable; sleep 3
-          adb shell ping -c1 -W2 8.8.8.8 || echo "offline, as meant"
-          run after
+          timeout 900 adb shell am instrument -w -e class com.campusbrain.app.ModelTimingTest com.campusbrain.app.test/androidx.test.runner.AndroidJUnitRunner
       - name: Logs
         if: always()
         run: |
           timeout 30 $ANDROID_HOME/platform-tools/adb logcat -d -s STRESS | cut -c1-400 | tail -150
           timeout 30 $ANDROID_HOME/platform-tools/adb logcat -d | grep -E "FATAL|AndroidRuntime|ANR in|has died|OutOfMemory|line checker" | head -40
+
+  arm:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download assets-v1 --repo "$GITHUB_REPOSITORY" --pattern model.onnx --dir /tmp/m
+          python3 -m venv v && v/bin/pip -q install onnxruntime numpy
+          cat > t.py <<'P'
+          import time,platform,numpy as np,onnxruntime as o
+          print(platform.machine(),o.__version__)
+          for m in ('/tmp/m/model.onnx','android-app/app/src/main/assets/reader/line_checker.onnx'):
+              so=o.SessionOptions(); so.intra_op_num_threads=2; t=time.time(); s=o.InferenceSession(m,so); l=time.time()-t
+              n=48; f={'input_ids':np.arange(1000,1000+n)[None],'attention_mask':np.ones((1,n),np.int64),'token_type_ids':np.zeros((1,n),np.int64)}
+              r=[]
+              for _ in range(30): t=time.time(); y=s.run(None,f)[0]; r.append((time.time()-t)*1000)
+              print(m,'load %.2f s'%l,'median run %.1f ms'%sorted(r)[15],'out',y.ravel()[:3])
+          P
+          v/bin/python t.py
