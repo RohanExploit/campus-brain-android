@@ -86,8 +86,8 @@ def ask(question, name, *expected):
     # The app reads some fifty lines with its models for one answer. An x86
     # build of it does that in half a second here, but every ARM instruction has to
     # be translated and takes minutes. Only a wrong or missing answer is a failure.
-    while time.time() - asked < 900:
-        time.sleep(15)
+    while time.time() - asked < 1100:
+        time.sleep(1 if time.time() - asked < 30 else 12)
         # Escape hides the keyboard, which otherwise covers the answer.
         adb("shell", "input", "keyevent", "111")
         seen = screen()
