@@ -83,9 +83,9 @@ def ask(question, name, *expected):
     tap(rid="send")
     seen = ""
     asked = time.time()
-    # The app reads some fifty lines with its models for one answer. A phone does
-    # that in about a second. Here every ARM instruction is translated, so it can
-    # take minutes. Only a wrong answer or none at all is a failure.
+    # The app reads some fifty lines with its models for one answer. An x86
+    # build of it does that in half a second here, but every ARM instruction has to
+    # be translated and takes minutes. Only a wrong or missing answer is a failure.
     while time.time() - asked < 420:
         time.sleep(3)
         # Escape hides the keyboard, which otherwise covers the answer.
