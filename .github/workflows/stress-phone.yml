@@ -18,7 +18,7 @@ jobs:
         run: gh release download assets-v1 --repo "$GITHUB_REPOSITORY" --pattern model.onnx --dir android-app/app/src/main/assets/minilm --clobber
       - name: Build
         working-directory: android-app
-        run: chmod +x gradlew && ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --console=plain --no-daemon -q && ls -la app/build/outputs/apk/debug/*.apk
+        run: chmod +x gradlew && ./gradlew :app:assembleRelease --console=plain --no-daemon -q && ls -la app/build/outputs/apk/release/*.apk
       - name: Emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -31,34 +31,10 @@ jobs:
           (emulator -avd t -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 -partition-size 6000 >/tmp/emu.log 2>&1 &)
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           adb shell getprop ro.product.cpu.abilist; sleep 10
-          O=android-app/app/build/outputs/apk
-          adb install -r $O/debug/app-debug.apk; adb install -r -t $O/androidTest/debug/app-debug-androidTest.apk
-          adb logcat -G 16M; adb shell pm list instrumentation
-          run() { timeout 1200 adb shell am instrument -w -e class com.campusbrain.app.StressDeviceTest -e part $1 com.campusbrain.app.test/androidx.test.runner.AndroidJUnitRunner; }
-          timeout 900 adb shell am instrument -w -e class com.campusbrain.app.ModelTimingTest com.campusbrain.app.test/androidx.test.runner.AndroidJUnitRunner
+          (while sleep 40; do echo "== $(date +%T)"; timeout 20 adb shell top -b -n1 -m6 -o PID,%CPU,TIME+,ARGS | tail -6; done > /tmp/top.log 2>&1 &)
+          python3 -u scripts/phone_check.py android-app/app/build/outputs/apk/release/app-release.apk shots; cat /tmp/top.log
       - name: Logs
         if: always()
         run: |
           timeout 30 $ANDROID_HOME/platform-tools/adb logcat -d -s STRESS | cut -c1-400 | tail -150
           timeout 30 $ANDROID_HOME/platform-tools/adb logcat -d | grep -E "FATAL|AndroidRuntime|ANR in|has died|OutOfMemory|line checker" | head -40
-
-  arm:
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          gh release download assets-v1 --repo "$GITHUB_REPOSITORY" --pattern model.onnx --dir /tmp/m
-          python3 -m venv v && v/bin/pip -q install onnxruntime numpy
-          cat > t.py <<'P'
-          import time,platform,numpy as np,onnxruntime as o
-          print(platform.machine(),o.__version__)
-          for m in ('/tmp/m/model.onnx','android-app/app/src/main/assets/reader/line_checker.onnx'):
-              so=o.SessionOptions(); so.intra_op_num_threads=2; t=time.time(); s=o.InferenceSession(m,so); l=time.time()-t
-              n=48; f={'input_ids':np.arange(1000,1000+n)[None],'attention_mask':np.ones((1,n),np.int64),'token_type_ids':np.zeros((1,n),np.int64)}
-              r=[]
-              for _ in range(30): t=time.time(); y=s.run(None,f)[0]; r.append((time.time()-t)*1000)
-              print(m,'load %.2f s'%l,'median run %.1f ms'%sorted(r)[15],'out',y.ravel()[:3])
-          P
-          v/bin/python t.py
